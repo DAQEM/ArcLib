@@ -8,6 +8,7 @@ import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
+import com.daqem.arc.model.PositionDataProperty;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,7 @@ public class LightLevelCondition extends AbstractCondition {
     @Override
     public boolean isMet(ActionData actionData) {
         Player player = actionData.getPlayer().arc$getPlayer();
-        int currentLightLevel = player.level().getLightEmission(player.blockPosition());
+        double currentLightLevel = PositionDataProperty.LIGHT_LEVEL.getValue(actionData, player.position());
         return comparisonType.compare(currentLightLevel, this.lightLevel.resolve(actionData));
     }
 

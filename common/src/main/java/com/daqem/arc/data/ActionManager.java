@@ -8,7 +8,6 @@ import com.daqem.arc.registry.ArcRegistry;
 import com.daqem.knot.api.platform.Platform;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -99,7 +98,8 @@ public class ActionManager extends SimplePreparableReloadListener<List<IAction>>
                 IAction action = fromJson(location, GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
                 actions.add(action);
             }
-            catch (JsonParseException | IllegalArgumentException runtimeException) {
+            // A serializer can throw any runtime exception on malformed JSON, which must not abort the whole reload
+            catch (RuntimeException runtimeException) {
                 Arc.API.LOGGER.error("Parsing error loading action {}", location, runtimeException);
             }
         }

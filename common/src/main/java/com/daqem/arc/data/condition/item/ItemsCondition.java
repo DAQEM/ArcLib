@@ -12,6 +12,7 @@ import com.daqem.arc.model.ArcItemStack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -134,7 +135,7 @@ public class ItemsCondition extends AbstractCondition {
                                 items.add(new ArcItemStack(new ItemStack(item))));
                     }
                 } else if (element.isJsonObject()) {
-                    ArcItemStack stack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).getOrThrow();
+                    ArcItemStack stack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).getOrThrow(JsonParseException::new);
                     items.add(stack);
                 }
             }

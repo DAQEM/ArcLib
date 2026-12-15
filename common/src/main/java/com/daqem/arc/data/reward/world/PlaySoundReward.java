@@ -16,8 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundReward extends AbstractReward {
@@ -46,12 +44,11 @@ public class PlaySoundReward extends AbstractReward {
     public ActionResult apply(ActionData actionData) {
         if (actionData.getPlayer() instanceof ServerPlayer serverPlayer) {
             Vec3 position = positionTarget.getPosition(actionData);
-            Entity causingEntity = positionTarget.getEntity(actionData);
             if (position != null) {
                 float resolvedVolume = (float) volume.resolve(actionData);
                 float resolvedPitch = (float) pitch.resolve(actionData);
-                Player excludedPlayer = causingEntity instanceof Player player ? player : null;
-                serverPlayer.level().playSound(excludedPlayer, position.x, position.y, position.z, soundEvent.value(), soundSource, resolvedVolume, resolvedPitch);
+                // The first argument is the player that does not hear the sound
+                serverPlayer.level().playSound(null, position.x, position.y, position.z, soundEvent.value(), soundSource, resolvedVolume, resolvedPitch);
             }
         }
         return new ActionResult();
