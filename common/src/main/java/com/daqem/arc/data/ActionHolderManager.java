@@ -4,7 +4,7 @@ import com.daqem.arc.api.IArcRegistryAccessor;
 import com.daqem.arc.api.action.IAction;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderType;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collections;
 import java.util.List;
@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 
 public class ActionHolderManager implements IArcRegistryAccessor {
 
-    private final Map<IActionHolderType<?>, Map<Identifier, IAction>> actions = new ConcurrentHashMap<>();
-    private final Map<IActionHolderType<?>, Map<Identifier, IActionHolder>> actionHolders = new ConcurrentHashMap<>();
+    private final Map<IActionHolderType<?>, Map<ResourceLocation, IAction>> actions = new ConcurrentHashMap<>();
+    private final Map<IActionHolderType<?>, Map<ResourceLocation, IActionHolder>> actionHolders = new ConcurrentHashMap<>();
 
     private static ActionHolderManager instance;
 
@@ -64,7 +64,7 @@ public class ActionHolderManager implements IArcRegistryAccessor {
         actionHolders.values().forEach(holderMap -> holderMap.values().forEach(IActionHolder::clearActions));
     }
 
-    public List<IActionHolder> getActionHolders(List<Identifier> actionHolderLocations) {
+    public List<IActionHolder> getActionHolders(List<ResourceLocation> actionHolderLocations) {
         return actionHolderLocations.stream()
                 .map(this::getActionHolder)
                 .filter(Optional::isPresent)
@@ -72,12 +72,12 @@ public class ActionHolderManager implements IArcRegistryAccessor {
                 .collect(Collectors.toList());
     }
 
-    private Map<Identifier, List<IAction>> mapActionsByTheirHolders(List<IAction> actions) {
+    private Map<ResourceLocation, List<IAction>> mapActionsByTheirHolders(List<IAction> actions) {
         return actions.stream().collect(Collectors.groupingBy(IAction::getActionHolderLocation));
     }
 
-    public Optional<IActionHolder> getActionHolder(Identifier location) {
-        for (Map<Identifier, IActionHolder> actionHolderMap : actionHolders.values()) {
+    public Optional<IActionHolder> getActionHolder(ResourceLocation location) {
+        for (Map<ResourceLocation, IActionHolder> actionHolderMap : actionHolders.values()) {
             if (actionHolderMap.containsKey(location)) {
                 return Optional.of(actionHolderMap.get(location));
             }
@@ -92,8 +92,8 @@ public class ActionHolderManager implements IArcRegistryAccessor {
                 .collect(Collectors.toList());
     }
 
-    public Optional<IAction> getAction(Identifier actionLocation) {
-        for (Map<Identifier, IAction> actionMap : actions.values()) {
+    public Optional<IAction> getAction(ResourceLocation actionLocation) {
+        for (Map<ResourceLocation, IAction> actionMap : actions.values()) {
             if (actionMap.containsKey(actionLocation)) {
                 return Optional.of(actionMap.get(actionLocation));
             }
@@ -104,7 +104,7 @@ public class ActionHolderManager implements IArcRegistryAccessor {
     public List<String> getActionLocationStrings() {
         return actions.values().stream()
                 .flatMap(map -> map.keySet().stream())
-                .map(Identifier::toString)
+                .map(ResourceLocation::toString)
                 .collect(Collectors.toList());
     }
 

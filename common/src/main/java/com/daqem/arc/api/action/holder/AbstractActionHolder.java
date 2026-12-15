@@ -1,7 +1,7 @@
 package com.daqem.arc.api.action.holder;
 
 import com.daqem.arc.api.action.IAction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,11 +10,11 @@ import java.util.Map;
 
 public abstract class AbstractActionHolder implements IActionHolder {
 
-    protected final Identifier location;
+    protected final ResourceLocation location;
     // Made this a maps, so we don't get duplicate actions.
-    protected final Map<Identifier, IAction> actions = new HashMap<>();
+    protected final Map<ResourceLocation, IAction> actions = new HashMap<>();
 
-    public AbstractActionHolder(Identifier location) {
+    public AbstractActionHolder(ResourceLocation location) {
         this.location = location;
     }
 
@@ -24,7 +24,7 @@ public abstract class AbstractActionHolder implements IActionHolder {
     }
 
     @Override
-    public Identifier getIdentifier() {
+    public ResourceLocation getIdentifier() {
         return location;
     }
 

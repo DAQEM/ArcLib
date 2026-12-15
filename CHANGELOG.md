@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
+## [9.2.0-PR2] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Added a `publish-snapshot.yml` workflow, which publishes `-PR` versions from the `1.21.1-snapshot` branch to the DAQEM snapshot Maven.
+
+### Changed
+- Backported ArcLib `23.2.0` and `testmod` from Minecraft 26.4 to Minecraft 1.21.1 across Fabric and NeoForge (Java 21, Fabric API `0.116.19+1.21.1`, Fabric Loader `0.20.1`, NeoForge `21.1.268`, Parchment `2024.11.17`, Fabric Loom Remap `1.17.21`, Gradle `9.9.4`). All actions, rewards, conditions, number providers, and screens of 26.4 are kept.
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR1`, UILib `9.1.0-PR2`, and YAMLConfig `9.1.0-PR2`.
+- **Breaking for addons:** `Identifier` is `ResourceLocation` on Minecraft 1.21.1. ArcLib's own method names, such as `getIdentifier`, are unchanged.
+- **Breaking for addons:** Minecraft 1.21.1 has no `ItemStackTemplate`, so the item conditions, the item rewards, and `ArcItemStack` take and return an `ItemStack`. `getItemStackTemplate()` is removed in favor of `getItemStack()`, and the `getItemStackTemplate` helpers of `ArcSerializer` are removed in favor of `getItemStack`, `getOptionalItemStack`, `getItemStacks`, and `getOptionalItemStacks`.
+- **Breaking for addons:** `ActionArgument` is a Brigadier `ArgumentType` again, and `ActionArgument.TYPE` is a `SingletonArgumentInfo`. Keep using `ActionArgument.action()` in command trees.
+- **Breaking for addons:** the widgets of the action screens override `renderWidget(GuiGraphics, int, int, float)` instead of the GUI extract methods.
+
+### Removed
+- Removed `ArcItemTarget.SADDLE`, as Minecraft 1.21.1 has no saddle equipment slot.
+
+### Fixed
+- Fixed effects written as a plain id (`"effect": "minecraft:speed"`) being created with an unregistered holder. On Minecraft 1.21.1 this would have stopped the data of a player with such an effect from being saved.
+- Fixed the `arc:attribute` and `arc:effect_data` number providers always returning 0.
+- Fixed item lists, such as the one of the `arc:full_armor_set` condition, rejecting items written as an object.
+
 ## [23.2.0] - 2026-12-13
 
 ### Added

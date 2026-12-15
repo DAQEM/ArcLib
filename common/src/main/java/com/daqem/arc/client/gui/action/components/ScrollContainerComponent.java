@@ -2,9 +2,9 @@ package com.daqem.arc.client.gui.action.components;
 
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.resources.Identifier;
+import com.daqem.uilib.util.GuiSprites;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -17,10 +17,10 @@ public class ScrollContainerComponent extends EmptyComponent {
         super(x, y, width, height);
         this.scrollContainerWidget = new ScrollContainerWidget(width, height) {
             @Override
-            protected void extractScrollbar(@NotNull GuiGraphicsExtractor guiGraphics) {
-                super.extractScrollbar(guiGraphics);
+            protected void extractScrollbar(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
+                super.extractScrollbar(guiGraphics, mouseX, mouseY);
                 if (!this.scrollable()) {
-                    guiGraphics.blitSprite(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("widget/scroller"), this.scrollBarX(), this.getY(), 6, this.getHeight());
+                    GuiSprites.blit(guiGraphics, ResourceLocation.withDefaultNamespace("widget/scroller"), this.scrollBarX(), this.getY(), 6, this.getHeight());
                 }
             }
         };

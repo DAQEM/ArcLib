@@ -15,19 +15,19 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancementCondition extends AbstractCondition {
 
     @Nullable
-    private final Identifier id;
+    private final ResourceLocation id;
     @Nullable
-    private final Identifier parentId;
+    private final ResourceLocation parentId;
     @Nullable
     private final AdvancementType type;
 
-    public AdvancementCondition(boolean inverted, @Nullable Identifier id, @Nullable Identifier parentId, @Nullable AdvancementType type) {
+    public AdvancementCondition(boolean inverted, @Nullable ResourceLocation id, @Nullable ResourceLocation parentId, @Nullable AdvancementType type) {
         super(inverted);
         this.id = id;
         this.parentId = parentId;
@@ -51,7 +51,7 @@ public class AdvancementCondition extends AbstractCondition {
             if (parentId != null && advancement.parent().isPresent() && !advancement.parent().get().equals(parentId)) {
                 return false;
             }
-            if (type != null && advancement.display().isPresent() && advancement.display().get().type() != type) {
+            if (type != null && advancement.display().isPresent() && advancement.display().get().getType() != type) {
                 return false;
             }
             return true;
@@ -62,7 +62,7 @@ public class AdvancementCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<AdvancementCondition> {
 
         @Override
-        public AdvancementCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public AdvancementCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new AdvancementCondition(
                     inverted,
                     getOptionalIdentifier(jsonObject, "id"),
@@ -72,11 +72,11 @@ public class AdvancementCondition extends AbstractCondition {
         }
 
         @Override
-        public AdvancementCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public AdvancementCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new AdvancementCondition(
                     inverted,
-                    friendlyByteBuf.readNullable(FriendlyByteBuf::readIdentifier),
-                    friendlyByteBuf.readNullable(FriendlyByteBuf::readIdentifier),
+                    friendlyByteBuf.readNullable(FriendlyByteBuf::readResourceLocation),
+                    friendlyByteBuf.readNullable(FriendlyByteBuf::readResourceLocation),
                     friendlyByteBuf.readNullable(buf -> buf.readEnum(AdvancementType.class))
             );
         }
@@ -84,8 +84,8 @@ public class AdvancementCondition extends AbstractCondition {
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, AdvancementCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeNullable(type.id, FriendlyByteBuf::writeIdentifier);
-            friendlyByteBuf.writeNullable(type.parentId, FriendlyByteBuf::writeIdentifier);
+            friendlyByteBuf.writeNullable(type.id, FriendlyByteBuf::writeResourceLocation);
+            friendlyByteBuf.writeNullable(type.parentId, FriendlyByteBuf::writeResourceLocation);
             friendlyByteBuf.writeNullable(type.type, FriendlyByteBuf::writeEnum);
         }
     }

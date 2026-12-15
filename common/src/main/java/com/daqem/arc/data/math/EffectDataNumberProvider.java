@@ -8,7 +8,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.EffectDataProperty;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
@@ -35,7 +35,7 @@ public class EffectDataNumberProvider implements INumberProvider {
     public double resolve(ActionData actionData) {
         Entity entity = target.getEntity(actionData);
         if (entity instanceof LivingEntity livingEntity) {
-            var effectInstance = livingEntity.getEffect(Holder.direct(effect));
+            var effectInstance = livingEntity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
             if (effectInstance != null) {
                 return property.getValue(effectInstance);
             }
@@ -92,7 +92,7 @@ public class EffectDataNumberProvider implements INumberProvider {
         @Override
         public void toNetwork(RegistryFriendlyByteBuf buf, EffectDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
-            MobEffect.STREAM_CODEC.encode(buf, Holder.direct(type.effect));
+            MobEffect.STREAM_CODEC.encode(buf, BuiltInRegistries.MOB_EFFECT.wrapAsHolder(type.effect));
             buf.writeEnum(type.property);
             buf.writeEnum(type.target);
         }

@@ -20,12 +20,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +81,7 @@ public class ItemsCondition extends AbstractCondition {
         return getDescription(items.stream().map(arcItemStack -> arcItemStack.getItemStack().getDisplayName()).reduce(
                 (a, b) -> ((MutableComponent) a).append(", ").append(b)
         ).orElse(Component.literal("No Items")
-        ), itemTags.stream().map(TagKey::location).map(Identifier::toString).reduce(
+        ), itemTags.stream().map(TagKey::location).map(ResourceLocation::toString).reduce(
                 (a, b) -> a + ", " + b
         ).orElse("No Item Tags"));
     }
@@ -117,7 +116,7 @@ public class ItemsCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<ItemsCondition> {
 
         @Override
-        public ItemsCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public ItemsCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             ComponentMatchType componentMatchType = ComponentMatchType.fromJson(jsonObject, "check_components", ComponentMatchType.NONE);
             List<ArcItemStack> items = new ArrayList<>();
             List<TagKey<Item>> itemTags = new ArrayList<>();
@@ -128,11 +127,11 @@ public class ItemsCondition extends AbstractCondition {
                     String str = element.getAsString();
                     if (str.startsWith("#")) {
                         // Store the tag to be evaluated at runtime
-                        TagKey<Item> tagKey = TagKey.create(Registries.ITEM, Identifier.parse(str.substring(1)));
+                        TagKey<Item> tagKey = TagKey.create(Registries.ITEM, ResourceLocation.parse(str.substring(1)));
                         itemTags.add(tagKey);
                     } else {
-                        BuiltInRegistries.ITEM.get(Identifier.parse(str)).ifPresent(item ->
-                                items.add(new ArcItemStack(new ItemStackTemplate(item.value()))));
+                        BuiltInRegistries.ITEM.getHolder(ResourceLocation.parse(str)).ifPresent(item ->
+                                items.add(new ArcItemStack(new ItemStack(item))));
                     }
                 } else if (element.isJsonObject()) {
                     ArcItemStack stack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).getOrThrow();
@@ -144,14 +143,14 @@ public class ItemsCondition extends AbstractCondition {
         }
 
         @Override
-        public ItemsCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ItemsCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
             ComponentMatchType componentMatchType = buf.readEnum(ComponentMatchType.class);
             List<ArcItemStack> items = ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
 
             int tagCount = buf.readVarInt();
             List<TagKey<Item>> itemTags = new ArrayList<>(tagCount);
             for (int i = 0; i < tagCount; i++) {
-                itemTags.add(TagKey.create(Registries.ITEM, buf.readIdentifier()));
+                itemTags.add(TagKey.create(Registries.ITEM, buf.readResourceLocation()));
             }
 
             return new ItemsCondition(inverted, componentMatchType, items, itemTags);
@@ -165,7 +164,7 @@ public class ItemsCondition extends AbstractCondition {
 
             buf.writeVarInt(type.itemTags.size());
             for (TagKey<Item> tag : type.itemTags) {
-                buf.writeIdentifier(tag.location());
+                buf.writeResourceLocation(tag.location());
             }
         }
     }

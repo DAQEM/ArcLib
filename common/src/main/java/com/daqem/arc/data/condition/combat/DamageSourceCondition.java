@@ -9,9 +9,12 @@ import com.daqem.arc.data.RegistryOpsContext;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -77,22 +80,22 @@ public class DamageSourceCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<DamageSourceCondition> {
 
         @Override
-        public DamageSourceCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public DamageSourceCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new DamageSourceCondition(
                     inverted,
                     GsonHelper.getAsString(jsonObject, "source", "any"),
-                    EntityType.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("direct_entity_type")).result().orElse(new Pair<>(null, null)).getFirst(),
-                    EntityType.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("causing_entity_type")).result().orElse(new Pair<>(null, null)).getFirst()
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("direct_entity_type")).result().orElse(new Pair<>(null, null)).getFirst(),
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("causing_entity_type")).result().orElse(new Pair<>(null, null)).getFirst()
             );
         }
 
         @Override
-        public DamageSourceCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public DamageSourceCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new DamageSourceCondition(
                     inverted,
                     friendlyByteBuf.readUtf(),
-                    friendlyByteBuf.readBoolean() ? EntityType.STREAM_CODEC.decode(friendlyByteBuf) : null,
-                    friendlyByteBuf.readBoolean() ? EntityType.STREAM_CODEC.decode(friendlyByteBuf) : null
+                    friendlyByteBuf.readBoolean() ? ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(friendlyByteBuf) : null,
+                    friendlyByteBuf.readBoolean() ? ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(friendlyByteBuf) : null
             );
         }
 
@@ -102,11 +105,11 @@ public class DamageSourceCondition extends AbstractCondition {
             friendlyByteBuf.writeUtf(type.source);
             friendlyByteBuf.writeBoolean(type.directEntityType != null);
             if (type.directEntityType != null) {
-                EntityType.STREAM_CODEC.encode(friendlyByteBuf, type.directEntityType);
+                ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(friendlyByteBuf, type.directEntityType);
             }
             friendlyByteBuf.writeBoolean(type.causingEntityType != null);
             if (type.causingEntityType != null) {
-                EntityType.STREAM_CODEC.encode(friendlyByteBuf, type.causingEntityType);
+                ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(friendlyByteBuf, type.causingEntityType);
             }
         }
     }

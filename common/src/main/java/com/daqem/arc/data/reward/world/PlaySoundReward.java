@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundReward extends AbstractReward {
@@ -38,7 +39,7 @@ public class PlaySoundReward extends AbstractReward {
 
     @Override
     public Component getDescription() {
-        return getDescription(soundEvent.value().location().toString());
+        return getDescription(soundEvent.value().getLocation().toString());
     }
 
     @Override
@@ -49,7 +50,8 @@ public class PlaySoundReward extends AbstractReward {
             if (position != null) {
                 float resolvedVolume = (float) volume.resolve(actionData);
                 float resolvedPitch = (float) pitch.resolve(actionData);
-                serverPlayer.level().playSound(causingEntity, position.x, position.y, position.z, soundEvent.value(), soundSource, resolvedVolume, resolvedPitch);
+                Player excludedPlayer = causingEntity instanceof Player player ? player : null;
+                serverPlayer.level().playSound(excludedPlayer, position.x, position.y, position.z, soundEvent.value(), soundSource, resolvedVolume, resolvedPitch);
             }
         }
         return new ActionResult();
