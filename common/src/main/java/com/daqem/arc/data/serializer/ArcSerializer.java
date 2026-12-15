@@ -16,7 +16,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -28,7 +28,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -43,7 +42,7 @@ public interface ArcSerializer {
 
     //region Resource Location
 
-    default Identifier getIdentifier(JsonObject jsonObject, String key, @Nullable Identifier defaultLocation) {
+    default ResourceLocation getIdentifier(JsonObject jsonObject, String key, @Nullable ResourceLocation defaultLocation) {
         if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
             if (defaultLocation != null) {
                 return defaultLocation;
@@ -51,7 +50,7 @@ public interface ArcSerializer {
             throw new JsonParseException("Expected '" + key + "' to be a resource location");
         }
 
-        return Identifier.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
+        return ResourceLocation.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
                 .orElseGet(() -> {
                     if (defaultLocation != null) {
                         return new Pair<>(defaultLocation, null);
@@ -60,11 +59,11 @@ public interface ArcSerializer {
                 }).getFirst();
     }
 
-    default Identifier getIdentifier(JsonObject jsonObject, String key) {
+    default ResourceLocation getIdentifier(JsonObject jsonObject, String key) {
         return getIdentifier(jsonObject, key, null);
     }
 
-    default @Nullable Identifier getOptionalIdentifier(JsonObject jsonObject, String key) {
+    default @Nullable ResourceLocation getOptionalIdentifier(JsonObject jsonObject, String key) {
         if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
             return null;
         }
@@ -75,7 +74,7 @@ public interface ArcSerializer {
 
     //region Resource Locations
 
-    default List<Identifier> getIdentifiers(JsonObject jsonObject, String key, @Nullable List<Identifier> defaultLocations) {
+    default List<ResourceLocation> getIdentifiers(JsonObject jsonObject, String key, @Nullable List<ResourceLocation> defaultLocations) {
         if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
             if (defaultLocations != null) {
                 return defaultLocations;
@@ -83,7 +82,7 @@ public interface ArcSerializer {
             throw new JsonParseException("Expected '" + key + "' to be a list of resource locations");
         }
 
-        return Identifier.CODEC.listOf().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
+        return ResourceLocation.CODEC.listOf().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
                 .orElseGet(() -> {
                     if (defaultLocations != null) {
                         return new Pair<>(defaultLocations, null);
@@ -92,11 +91,11 @@ public interface ArcSerializer {
                 }).getFirst();
     }
 
-    default List<Identifier> getIdentifiers(JsonObject jsonObject, String key) {
+    default List<ResourceLocation> getIdentifiers(JsonObject jsonObject, String key) {
         return getIdentifiers(jsonObject, key, null);
     }
 
-    default @Nullable List<Identifier> getOptionalIdentifiers(JsonObject jsonObject, String key) {
+    default @Nullable List<ResourceLocation> getOptionalIdentifiers(JsonObject jsonObject, String key) {
         if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
             return new ArrayList<>();
         }
@@ -194,7 +193,7 @@ public interface ArcSerializer {
                     if (itemTagName != null && itemTagName.startsWith("#")) {
                         itemTagName = itemTagName.substring(1);
                         String finalItemTagName = itemTagName;
-                        Identifier resourceLocation = Identifier.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), new JsonPrimitive(finalItemTagName)).result()
+                        ResourceLocation resourceLocation = ResourceLocation.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), new JsonPrimitive(finalItemTagName)).result()
                                 .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item tags, but one of the item tags was invalid: " + finalItemTagName))
                                 .getFirst();
                         TagKey<Item> itemTag = TagKey.create(BuiltInRegistries.ITEM.key(), resourceLocation);
@@ -224,20 +223,14 @@ public interface ArcSerializer {
             throw new JsonParseException("Expected '" + key + "' to be an item stack");
         }
 
-        JsonElement element = jsonObject.get(key);
-
-        if (element.isJsonPrimitive()) {
-            Item item = getItem(jsonObject, key);
-            return new ItemStack(item);
-        }
-
-        return ItemStack.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()
+        return ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
+                .map(ArcItemStack::getItemStack)
                 .orElseGet(() -> {
                     if (defaultItemStack != null) {
-                        return new Pair<>(defaultItemStack, null);
+                        return defaultItemStack;
                     }
                     throw new JsonParseException("Expected '" + jsonObject.get(key) + "' to be an item stack, but it was invalid");
-                }).getFirst();
+                });
     }
 
     default ItemStack getItemStack(JsonObject jsonObject, String key) {
@@ -249,34 +242,6 @@ public interface ArcSerializer {
             return null;
         }
         return getItemStack(jsonObject, key, null);
-    }
-
-    default ItemStackTemplate getItemStackTemplate(JsonObject jsonObject, String key, @Nullable ItemStackTemplate defaultTemplate) {
-        if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
-            if (defaultTemplate != null) {
-                return defaultTemplate;
-            }
-            throw new JsonParseException("Expected '" + key + "' to be an item stack template");
-        }
-
-        return ItemStackTemplate.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(key)).result()
-                .orElseGet(() -> {
-                    if (defaultTemplate != null) {
-                        return new Pair<>(defaultTemplate, null);
-                    }
-                    throw new JsonParseException("Expected '" + jsonObject.get(key) + "' to be an item stack template, but it was invalid");
-                }).getFirst();
-    }
-
-    default ItemStackTemplate getItemStackTemplate(JsonObject jsonObject, String key) {
-        return getItemStackTemplate(jsonObject, key, null);
-    }
-
-    default @Nullable ItemStackTemplate getOptionalItemStackTemplate(JsonObject jsonObject, String key) {
-        if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
-            return null;
-        }
-        return getItemStackTemplate(jsonObject, key, null);
     }
 
     //endregion
@@ -297,19 +262,12 @@ public interface ArcSerializer {
             JsonArray jsonArray = element.getAsJsonArray();
             List<ItemStack> itemStacks = new ArrayList<>();
             for (JsonElement itemElement : jsonArray) {
-                String itemName = itemElement.getAsString();
-                if (itemName != null && !itemName.startsWith("#")) {
-                    if (itemElement.isJsonPrimitive()) {
-                        Item item = BuiltInRegistries.ITEM.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
-                                .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stacks, but one of the items was invalid: " + itemElement.getAsString()))
-                                .getFirst();
-                        itemStacks.add(new ItemStack(item));
-                    } else {
-                        ItemStack itemStack = ItemStack.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
-                                .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stacks, but one of the item stacks was invalid"))
-                                .getFirst();
-                        itemStacks.add(itemStack);
-                    }
+                boolean isTag = itemElement.isJsonPrimitive() && itemElement.getAsString().startsWith("#");
+                if (!isTag) {
+                    ItemStack itemStack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
+                            .map(ArcItemStack::getItemStack)
+                            .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stacks, but one of the item stacks was invalid: " + itemElement));
+                    itemStacks.add(itemStack);
                 }
             }
             return itemStacks;
@@ -327,52 +285,6 @@ public interface ArcSerializer {
             return new ArrayList<>();
         }
         return getItemStacks(jsonObject, key, new ArrayList<>());
-    }
-
-    default List<ItemStackTemplate> getItemStackTemplates(JsonObject jsonObject, String key, List<ItemStackTemplate> defaultItemStacks) {
-        if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
-            if (defaultItemStacks != null) {
-                return defaultItemStacks;
-            }
-            throw new JsonParseException("Expected '" + key + "' to be a list of item stack templates");
-        }
-
-        JsonElement element = jsonObject.get(key);
-
-        if (element.isJsonArray()) {
-            JsonArray jsonArray = element.getAsJsonArray();
-            List<ItemStackTemplate> itemStacks = new ArrayList<>();
-            for (JsonElement itemElement : jsonArray) {
-                String itemName = itemElement.getAsString();
-                if (itemName != null && !itemName.startsWith("#")) {
-                    if (itemElement.isJsonPrimitive()) {
-                        Item item = BuiltInRegistries.ITEM.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
-                                .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stack templates, but one of the items was invalid: " + itemElement.getAsString()))
-                                .getFirst();
-                        itemStacks.add(new ItemStackTemplate(item));
-                    } else {
-                        ItemStackTemplate itemStack = ItemStackTemplate.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
-                                .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stack templates, but one of the item stack templates was invalid"))
-                                .getFirst();
-                        itemStacks.add(itemStack);
-                    }
-                }
-            }
-            return itemStacks;
-        } else {
-            throw new JsonParseException("Expected '" + key + "' to be a list of item stack templates, but it was not an array");
-        }
-    }
-
-    default List<ItemStackTemplate> getItemStackTemplates(JsonObject jsonObject, String key) {
-        return getItemStackTemplates(jsonObject, key, new ArrayList<>());
-    }
-
-    default List<ItemStackTemplate> getOptionalItemStackTemplates(JsonObject jsonObject, String key) {
-        if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
-            return new ArrayList<>();
-        }
-        return getItemStackTemplates(jsonObject, key, new ArrayList<>());
     }
 
     //endregion
@@ -423,7 +335,7 @@ public interface ArcSerializer {
 
         if (element.isJsonPrimitive()) {
             MobEffect mobEffect = getMobEffect(jsonObject, key);
-            return new MobEffectInstance(Holder.direct(mobEffect), 200, 0, false, true);
+            return new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), 200, 0, false, true);
         }
 
         return MobEffectInstance.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()
@@ -746,7 +658,7 @@ public interface ArcSerializer {
                     if (blockTagName != null && blockTagName.startsWith("#")) {
                         blockTagName = blockTagName.substring(1);
                         String finalBlockTagName = blockTagName;
-                        Identifier resourceLocation = Identifier.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), new JsonPrimitive(finalBlockTagName)).result()
+                        ResourceLocation resourceLocation = ResourceLocation.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), new JsonPrimitive(finalBlockTagName)).result()
                                 .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of block tags, but one of the block tags was invalid: " + finalBlockTagName))
                                 .getFirst();
                         TagKey<Block> blockTag = TagKey.create(BuiltInRegistries.BLOCK.key(), resourceLocation);
@@ -1182,7 +1094,7 @@ public interface ArcSerializer {
         if (element.isJsonObject()) {
             JsonObject obj = element.getAsJsonObject();
             String type = GsonHelper.getAsString(obj, "type");
-            return ArcRegistry.NUMBER_PROVIDER.getOptional(Identifier.parse(type))
+            return ArcRegistry.NUMBER_PROVIDER.getOptional(ResourceLocation.parse(type))
                     .orElseThrow(() -> new JsonParseException("Unknown number provider type: " + type))
                     .getSerializer().fromJson(obj);
         }

@@ -11,3 +11,17 @@ description = '''
 A test mod for the Arc library.
 '''
 license = "Apache-2.0"
+
+[[dependencies.arc_test]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.arc_test]]
+modId = "arc"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

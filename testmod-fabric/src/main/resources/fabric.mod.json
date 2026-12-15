@@ -13,5 +13,10 @@
     "main": [
       "com.daqem.arc.test.TestMod::init"
     ]
+  },
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "arc": "*"
   }
 }

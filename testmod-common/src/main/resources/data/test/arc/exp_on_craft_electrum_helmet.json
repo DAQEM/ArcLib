@@ -20,7 +20,7 @@
         {
           "id": "minecraft:diamond_helmet",
           "components": {
-            "minecraft:item_model": "minecraft:electrum_helmet"
+            "minecraft:custom_model_data": 1
           }
         }
       ]

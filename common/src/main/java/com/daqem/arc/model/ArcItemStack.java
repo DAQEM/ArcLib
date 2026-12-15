@@ -7,30 +7,26 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 public class ArcItemStack {
 
-    ItemStackTemplate itemStackTemplate;
-    private ItemStack itemStack;
+    private final ItemStack itemStack;
 
-    public static final Codec<ArcItemStack> CODEC = ItemStackTemplate.CODEC.xmap(ArcItemStack::new, ArcItemStack::getItemStackTemplate);
+    /**
+     * Accepts an item stack object, or only the id of an item.
+     */
+    public static final Codec<ArcItemStack> CODEC = Codec.withAlternative(ItemStack.CODEC, ItemStack.SIMPLE_ITEM_CODEC).xmap(ArcItemStack::new, ArcItemStack::getItemStack);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ArcItemStack> STREAM_CODEC = ItemStackTemplate.STREAM_CODEC.map(ArcItemStack::new, ArcItemStack::getItemStackTemplate);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ArcItemStack> STREAM_CODEC = ItemStack.STREAM_CODEC.map(ArcItemStack::new, ArcItemStack::getItemStack);
 
-    public ArcItemStack(ItemStackTemplate itemStackTemplate) {
-        this.itemStackTemplate = itemStackTemplate;
-        this.itemStack = null;
-    }
-
-    public ItemStackTemplate getItemStackTemplate() {
-        return itemStackTemplate;
+    public ArcItemStack(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            throw new IllegalArgumentException("Item must be non-empty");
+        }
+        this.itemStack = itemStack;
     }
 
     public ItemStack getItemStack() {
-        if (itemStack == null) {
-            itemStack = itemStackTemplate.create();
-        }
         return itemStack;
     }
 

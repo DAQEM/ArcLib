@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -30,7 +30,7 @@ public class StructureCondition extends AbstractCondition {
     @Override
     public boolean isMet(ActionData actionData) {
         if (actionData.getPlayer().arc$getLevel() instanceof ServerLevel serverLevel) {
-            return serverLevel.structureManager().getStructureWithPieceAt(actionData.getPlayer().arc$getPlayer().blockPosition(), structureTag) != null;
+            return serverLevel.structureManager().getStructureWithPieceAt(actionData.getPlayer().arc$getPlayer().blockPosition(), structureTag).isValid();
         }
         return false;
     }
@@ -43,7 +43,7 @@ public class StructureCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<StructureCondition> {
 
         @Override
-        public StructureCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public StructureCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new StructureCondition(
                     inverted,
                     TagKey.create(Registries.STRUCTURE, getIdentifier(jsonObject, "structure"))
@@ -51,17 +51,17 @@ public class StructureCondition extends AbstractCondition {
         }
 
         @Override
-        public StructureCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public StructureCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new StructureCondition(
                     inverted,
-                    TagKey.create(Registries.STRUCTURE, friendlyByteBuf.readIdentifier())
+                    TagKey.create(Registries.STRUCTURE, friendlyByteBuf.readResourceLocation())
             );
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, StructureCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeIdentifier(type.structureTag.location());
+            friendlyByteBuf.writeResourceLocation(type.structureTag.location());
         }
     }
 }

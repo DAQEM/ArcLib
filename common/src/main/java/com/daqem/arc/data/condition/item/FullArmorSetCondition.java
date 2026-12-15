@@ -10,11 +10,10 @@ import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -69,19 +68,19 @@ public class FullArmorSetCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<FullArmorSetCondition> {
 
         @Override
-        public FullArmorSetCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public FullArmorSetCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new FullArmorSetCondition(
                     inverted,
-                    getItemStackTemplates(jsonObject, "items").stream().map(ArcItemStack::new).toList(),
+                    getItemStacks(jsonObject, "items").stream().map(ArcItemStack::new).toList(),
                     ComponentMatchType.fromJson(jsonObject, "check_components", ComponentMatchType.EXACT)
             );
         }
 
         @Override
-        public FullArmorSetCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public FullArmorSetCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new FullArmorSetCondition(
                     inverted,
-                    ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf).stream().map(ArcItemStack::new).toList(),
+                    ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf),
                     friendlyByteBuf.readEnum(ComponentMatchType.class)
             );
         }
@@ -89,7 +88,7 @@ public class FullArmorSetCondition extends AbstractCondition {
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, FullArmorSetCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.armorItems.stream().map(ArcItemStack::getItemStackTemplate).toList());
+            ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.armorItems);
             friendlyByteBuf.writeEnum(type.componentMatchType);
         }
     }
