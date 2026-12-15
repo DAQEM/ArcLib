@@ -6,13 +6,13 @@ import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
-import com.daqem.arc.data.RegistryOpsContext;
 import com.google.gson.JsonObject;
-import com.mojang.datafixers.util.Pair;
+import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -51,7 +51,8 @@ public class AdvancementCondition extends AbstractCondition {
             if (parentId != null && advancement.parent().isPresent() && !advancement.parent().get().equals(parentId)) {
                 return false;
             }
-            if (type != null && advancement.display().isPresent() && advancement.display().get().getType() != type) {
+            // Advancements without a display, such as recipe unlocks, have no type
+            if (type != null && advancement.display().map(DisplayInfo::getType).orElse(null) != type) {
                 return false;
             }
             return true;
@@ -61,13 +62,21 @@ public class AdvancementCondition extends AbstractCondition {
 
     public static class Serializer implements IConditionSerializer<AdvancementCondition> {
 
+        private static @Nullable AdvancementType getOptionalAdvancementType(JsonObject jsonObject, String key) {
+            if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
+                return null;
+            }
+            return AdvancementType.CODEC.parse(JsonOps.INSTANCE, jsonObject.get(key)).result()
+                    .orElseThrow(() -> new JsonParseException("Expected '" + jsonObject.get(key) + "' to be an advancement type, but it was invalid. Options are: task, challenge, goal."));
+        }
+
         @Override
         public AdvancementCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new AdvancementCondition(
                     inverted,
                     getOptionalIdentifier(jsonObject, "id"),
                     getOptionalIdentifier(jsonObject, "parent_id"),
-                    AdvancementType.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("type")).result().orElse(new Pair<>(null, null)).getFirst()
+                    getOptionalAdvancementType(jsonObject, "advancement_type")
             );
         }
 

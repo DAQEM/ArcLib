@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
+## [9.2.0-PR3] - 2026-12-15
+
+Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Changed
+- Updated upstream DAQEM library dependencies to Knot `9.2.0-PR2` and YAMLConfig `9.1.0-PR3`.
+- **Datapacks:** the `arc:advancement` condition reads the advancement type from `advancement_type` (`task`, `goal`, or `challenge`) instead of `type`, which is always the id of the condition itself. An invalid type is now an error instead of being ignored.
+
+### Fixed
+- Fixed the `arc:light_level` condition and the `light_level` property of the `arc:position_data` number provider reading the light that the block emits instead of the light level at the position, which includes the time of day and the weather.
+- Fixed the type filter of the `arc:advancement` condition never being applied. Advancements without a display, such as recipe unlocks, have no type and do not match any.
+- Fixed the `arc:cleanse_effects` reward throwing a `ConcurrentModificationException` when it removes an effect.
+- Fixed a single malformed action, such as one with an invalid item in an `arc:items` condition, aborting the whole data reload. It is now logged and skipped.
+- Fixed the `arc:play_sound` reward not being heard by the player or the entity whose position it plays at.
+
 ## [9.2.0-PR2] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
