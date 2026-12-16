@@ -20,7 +20,7 @@ public class AHScrollContainerComponent extends EmptyComponent {
             protected void extractScrollbar(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY) {
                 super.extractScrollbar(guiGraphics, mouseX, mouseY);
                 if (!this.scrollable()) {
-                    GuiSprites.blit(guiGraphics, ResourceLocation.withDefaultNamespace("widget/scroller"), this.scrollBarX(), this.getY(), 6, this.getHeight());
+                    GuiSprites.blit(guiGraphics, new ResourceLocation("widget/scroller"), this.scrollBarX(), this.getY(), 6, this.getHeight());
                 }
             }
         };

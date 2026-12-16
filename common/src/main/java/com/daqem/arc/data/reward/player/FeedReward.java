@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -60,12 +60,12 @@ public class FeedReward extends AbstractReward {
         }
 
         @Override
-        public FeedReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public FeedReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new FeedReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf), INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, FeedReward type) {
+        public void toNetwork(FriendlyByteBuf buf, FeedReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.foodLevel, buf);
             INumberProviderSerializer.toNetwork(type.saturation, buf);

@@ -8,11 +8,10 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ArcEnchantment;
 import com.daqem.arc.model.target.ArcItemTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class HasEnchantmentCondition extends AbstractCondition {
@@ -30,7 +29,7 @@ public class HasEnchantmentCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription(Enchantment.getFullname(enchantment.enchantment(), enchantment.level()), comparisonType.getSymbol());
+        return getDescription(enchantment.enchantment().getFullname(enchantment.level()), comparisonType.getSymbol());
     }
 
     @Override
@@ -73,7 +72,7 @@ public class HasEnchantmentCondition extends AbstractCondition {
         }
 
         @Override
-        public HasEnchantmentCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public HasEnchantmentCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new HasEnchantmentCondition(
                     inverted,
                     ArcEnchantment.STREAM_CODEC.decode(buf),
@@ -83,7 +82,7 @@ public class HasEnchantmentCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, HasEnchantmentCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, HasEnchantmentCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             ArcEnchantment.STREAM_CODEC.encode(buf, type.enchantment);
             buf.writeEnum(type.comparisonType);

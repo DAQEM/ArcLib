@@ -16,7 +16,7 @@ import com.daqem.knot.events.EventResult;
 import com.daqem.knot.events.common.block.BlockEvent;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
@@ -102,7 +102,7 @@ public class SetBlockReward extends AbstractReward {
         }
 
         @Override
-        public SetBlockReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public SetBlockReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new SetBlockReward(
                     chance,
                     priority,
@@ -113,7 +113,7 @@ public class SetBlockReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, SetBlockReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, SetBlockReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             ArcBlockState.STREAM_CODEC.encode(friendlyByteBuf, type.blockState);
             friendlyByteBuf.writeEnum(type.target);

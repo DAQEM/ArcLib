@@ -8,15 +8,14 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.advancements.FrameType;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
 
 public class AdvancementCondition extends AbstractCondition {
 
@@ -25,9 +24,9 @@ public class AdvancementCondition extends AbstractCondition {
     @Nullable
     private final ResourceLocation parentId;
     @Nullable
-    private final AdvancementType type;
+    private final FrameType type;
 
-    public AdvancementCondition(boolean inverted, @Nullable ResourceLocation id, @Nullable ResourceLocation parentId, @Nullable AdvancementType type) {
+    public AdvancementCondition(boolean inverted, @Nullable ResourceLocation id, @Nullable ResourceLocation parentId, @Nullable FrameType type) {
         super(inverted);
         this.id = id;
         this.parentId = parentId;
@@ -42,17 +41,16 @@ public class AdvancementCondition extends AbstractCondition {
     @SuppressWarnings("RedundantIfStatement")
     @Override
     public boolean isMet(ActionData actionData) {
-        AdvancementHolder advancementHolder = actionData.getData(IActionDataType.ADVANCEMENT);
-        if (advancementHolder != null) {
-            if (id != null && !advancementHolder.id().equals(id)) {
+        Advancement advancement = actionData.getData(IActionDataType.ADVANCEMENT);
+        if (advancement != null) {
+            if (id != null && !advancement.getId().equals(id)) {
                 return false;
             }
-            Advancement advancement = advancementHolder.value();
-            if (parentId != null && advancement.parent().isPresent() && !advancement.parent().get().equals(parentId)) {
+            if (parentId != null && advancement.getParent() != null && !advancement.getParent().getId().equals(parentId)) {
                 return false;
             }
             // Advancements without a display, such as recipe unlocks, have no type
-            if (type != null && advancement.display().map(DisplayInfo::getType).orElse(null) != type) {
+            if (type != null && (advancement.getDisplay() == null || advancement.getDisplay().getFrame() != type)) {
                 return false;
             }
             return true;
@@ -62,11 +60,14 @@ public class AdvancementCondition extends AbstractCondition {
 
     public static class Serializer implements IConditionSerializer<AdvancementCondition> {
 
-        private static @Nullable AdvancementType getOptionalAdvancementType(JsonObject jsonObject, String key) {
+        private static @Nullable FrameType getOptionalAdvancementType(JsonObject jsonObject, String key) {
             if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
                 return null;
             }
-            return AdvancementType.CODEC.parse(JsonOps.INSTANCE, jsonObject.get(key)).result()
+            String name = GsonHelper.getAsString(jsonObject, key);
+            return Arrays.stream(FrameType.values())
+                    .filter(type -> type.getName().equals(name))
+                    .findFirst()
                     .orElseThrow(() -> new JsonParseException("Expected '" + jsonObject.get(key) + "' to be an advancement type, but it was invalid. Options are: task, challenge, goal."));
         }
 
@@ -81,17 +82,17 @@ public class AdvancementCondition extends AbstractCondition {
         }
 
         @Override
-        public AdvancementCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public AdvancementCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new AdvancementCondition(
                     inverted,
                     friendlyByteBuf.readNullable(FriendlyByteBuf::readResourceLocation),
                     friendlyByteBuf.readNullable(FriendlyByteBuf::readResourceLocation),
-                    friendlyByteBuf.readNullable(buf -> buf.readEnum(AdvancementType.class))
+                    friendlyByteBuf.readNullable(buf -> buf.readEnum(FrameType.class))
             );
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, AdvancementCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, AdvancementCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeNullable(type.id, FriendlyByteBuf::writeResourceLocation);
             friendlyByteBuf.writeNullable(type.parentId, FriendlyByteBuf::writeResourceLocation);

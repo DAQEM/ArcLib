@@ -7,8 +7,7 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -24,14 +23,12 @@ public class RemoveEffectReward extends AbstractReward {
         ActionResult result = new ActionResult();
         MobEffectInstance effectInstance = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         if (effectInstance == null) return result;
-        Holder<MobEffect> effect = effectInstance.getEffect();
+        MobEffect effect = effectInstance.getEffect();
         Player player = actionData.getPlayer().arc$getPlayer();
 
-        player.getActiveEffectsMap().keySet()
-                .stream()
-                .filter(e -> e.is(effect))
-                .findFirst()
-                .ifPresent(player::removeEffect);
+        if (player.hasEffect(effect)) {
+            player.removeEffect(effect);
+        }
 
         return result.withCancelEffect(effect);
 
@@ -50,12 +47,12 @@ public class RemoveEffectReward extends AbstractReward {
         }
 
         @Override
-        public RemoveEffectReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public RemoveEffectReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new RemoveEffectReward(chance, priority);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, RemoveEffectReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, RemoveEffectReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

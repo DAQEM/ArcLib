@@ -10,7 +10,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -61,7 +61,7 @@ public class ExpCostCondition extends AbstractCondition {
         }
 
         @Override
-        public ExpCostCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public ExpCostCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new ExpCostCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf),
@@ -70,7 +70,7 @@ public class ExpCostCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ExpCostCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ExpCostCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.level, friendlyByteBuf);
             friendlyByteBuf.writeEnum(type.comparisonType);

@@ -6,7 +6,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 public class RandomNumberProvider implements INumberProvider {
@@ -59,7 +59,7 @@ public class RandomNumberProvider implements INumberProvider {
         }
 
         @Override
-        public RandomNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public RandomNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new RandomNumberProvider(
                     INumberProviderSerializer.fromNetworkStatic(buf),
                     INumberProviderSerializer.fromNetworkStatic(buf)
@@ -67,7 +67,7 @@ public class RandomNumberProvider implements INumberProvider {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, RandomNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, RandomNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.min, buf);
             INumberProviderSerializer.toNetwork(type.max, buf);

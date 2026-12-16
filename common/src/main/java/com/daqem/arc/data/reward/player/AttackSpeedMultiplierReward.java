@@ -6,7 +6,7 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 
@@ -49,7 +49,7 @@ public class AttackSpeedMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public AttackSpeedMultiplierReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public AttackSpeedMultiplierReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new AttackSpeedMultiplierReward(
                     chance,
                     priority,
@@ -57,7 +57,7 @@ public class AttackSpeedMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, AttackSpeedMultiplierReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, AttackSpeedMultiplierReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeFloat(type.multiplier);
         }

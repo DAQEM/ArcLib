@@ -111,7 +111,7 @@ public class PlayerEvents {
                         .sendToAction();
 
                 if (effect != null) {
-                    if (actionResult.getCancelEffects().stream().anyMatch(e -> e.is(effect.getEffect()))) {
+                    if (actionResult.getCancelEffects().contains(effect.getEffect())) {
                         return EventResult.INTERRUPT_FALSE;
                     }
                 }

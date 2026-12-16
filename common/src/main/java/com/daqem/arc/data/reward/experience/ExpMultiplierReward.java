@@ -11,7 +11,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.Level;
@@ -67,12 +67,12 @@ public class ExpMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public ExpMultiplierReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public ExpMultiplierReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new ExpMultiplierReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ExpMultiplierReward type) {
+        public void toNetwork(FriendlyByteBuf buf, ExpMultiplierReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.multiplier, buf);
         }

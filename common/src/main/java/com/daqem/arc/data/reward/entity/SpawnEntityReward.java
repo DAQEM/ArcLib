@@ -8,11 +8,11 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -42,7 +42,7 @@ public class SpawnEntityReward extends AbstractReward {
             for (int i = 0; i < resolvedCount; i++) {
                 Entity entity = entityType.create(serverLevel);
                 if (entity != null) {
-                    entity.moveTo(player.position(), player.getYRot(), player.getXRot());
+                    entity.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
                     serverLevel.addFreshEntity(entity);
                 }
             }
@@ -76,7 +76,7 @@ public class SpawnEntityReward extends AbstractReward {
         }
 
         @Override
-        public SpawnEntityReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public SpawnEntityReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new SpawnEntityReward(
                     chance,
                     priority,
@@ -86,7 +86,7 @@ public class SpawnEntityReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, SpawnEntityReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, SpawnEntityReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(friendlyByteBuf, type.entityType);
             INumberProviderSerializer.toNetwork(type.count, friendlyByteBuf);

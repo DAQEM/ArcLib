@@ -6,14 +6,14 @@ import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ArcBlockState;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -90,7 +90,7 @@ public class BlocksCondition extends AbstractCondition {
         }
 
         @Override
-        public BlocksCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public BlocksCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             List<ArcBlockState> blocks = ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf);
             List<TagKey<Block>> blockTags = new ArrayList<>();
 
@@ -108,7 +108,7 @@ public class BlocksCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, BlocksCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, BlocksCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.blockStates);
             friendlyByteBuf.writeVarInt(type.blockTags.size());

@@ -3,9 +3,9 @@ package com.daqem.arc.model;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.knot.api.codec.KnotStreamCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,7 +60,7 @@ public enum BlockDataProperty implements StringRepresentable {
     };
 
     public static final StringRepresentable.EnumCodec<@NotNull BlockDataProperty> CODEC = StringRepresentable.fromEnum(BlockDataProperty::values);
-    public static final StreamCodec<RegistryFriendlyByteBuf, BlockDataProperty> STREAM_CODEC = KnotStreamCodecs.enumCodec(BlockDataProperty.class);
+    public static final StreamCodec<FriendlyByteBuf, BlockDataProperty> STREAM_CODEC = KnotStreamCodecs.enumCodec(BlockDataProperty.class);
 
     private final String name;
 

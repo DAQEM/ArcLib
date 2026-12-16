@@ -7,17 +7,13 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcItemTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-
-import java.util.Optional;
 
 public class EnchantmentLevelNumberProvider implements INumberProvider {
 
@@ -33,13 +29,9 @@ public class EnchantmentLevelNumberProvider implements INumberProvider {
     public double resolve(ActionData actionData) {
         ItemStack stack = target.getItemStack(actionData, actionData.getPlayer().arc$getPlayer());
         if (stack != null && !stack.isEmpty()) {
-            Optional<Holder.Reference<Enchantment>> enchantment = actionData.getPlayer().arc$getLevel()
-                    .registryAccess()
-                    .lookupOrThrow(Registries.ENCHANTMENT)
-                    .get(ResourceKey.create(Registries.ENCHANTMENT, enchantmentId));
-
-            if (enchantment.isPresent()) {
-                return EnchantmentHelper.getItemEnchantmentLevel(enchantment.get(), stack);
+            Enchantment enchantment = BuiltInRegistries.ENCHANTMENT.get(enchantmentId);
+            if (enchantment != null) {
+                return EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
             }
         }
         return 0.0;
@@ -73,12 +65,12 @@ public class EnchantmentLevelNumberProvider implements INumberProvider {
         }
 
         @Override
-        public EnchantmentLevelNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public EnchantmentLevelNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new EnchantmentLevelNumberProvider(buf.readResourceLocation(), buf.readEnum(ArcItemTarget.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EnchantmentLevelNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, EnchantmentLevelNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeResourceLocation(type.enchantmentId);
             buf.writeEnum(type.target);

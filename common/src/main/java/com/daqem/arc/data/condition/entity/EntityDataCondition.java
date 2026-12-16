@@ -6,9 +6,9 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.EntityDataProperty;
 import com.daqem.arc.model.target.ArcEntityTarget;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
@@ -48,14 +48,14 @@ public class EntityDataCondition extends AbstractCondition {
         }
 
         @Override
-        public EntityDataCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public EntityDataCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             List<EntityDataProperty> properties = EntityDataProperty.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
             ArcEntityTarget target = buf.readEnum(ArcEntityTarget.class);
             return new EntityDataCondition(inverted, properties, target);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EntityDataCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, EntityDataCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             EntityDataProperty.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, type.properties);
             buf.writeEnum(type.target);

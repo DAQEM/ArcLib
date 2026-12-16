@@ -10,7 +10,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,6 +22,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +71,7 @@ public class MultipleArrowsReward extends AbstractReward {
                 return new ActionResult();
             }
             if (bow.getItem() instanceof BowItem bowItem) {
-                float power = BowItem.getPowerForTime(bowItem.getUseDuration(bow, player) - player.getUseItemRemainingTicks());
+                float power = BowItem.getPowerForTime(bowItem.getUseDuration(bow) - player.getUseItemRemainingTicks());
                 float[] afloat = getShotPitches(new Random());
                 int[] arrowPositions = scatterArrows(resolvedAmount);
                 for (int i = 0; i < resolvedAmount; i++) {
@@ -92,18 +94,8 @@ public class MultipleArrowsReward extends AbstractReward {
 
     private void shootProjectile(Level level, LivingEntity livingEntity, ItemStack bow, ItemStack arrow, float shotPitch, float power, float pitch) {
         if (livingEntity instanceof Player player) {
-            AbstractArrow projectile = new AbstractArrow(EntityType.ARROW, livingEntity, level, arrow, bow) {
-                @Override
-                protected @NotNull ItemStack getDefaultPickupItem() {
-                    return arrow;
-                }
-
-                @Override
-                protected void onHitBlock(@NotNull BlockHitResult blockHitResult) {
-                    super.onHitBlock(blockHitResult);
-                    this.discard();
-                }
-            };
+            AbstractArrow projectile = new ExtraArrow(livingEntity, level, arrow);
+            applyEnchantments(projectile, bow);
             projectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
             Vec3 vec3 = player.getUpVector(1.0f);
             Quaternionf quaternionf = new Quaternionf().setAngleAxis(pitch * ((float) Math.PI / 180), vec3.x, vec3.y, vec3.z);
@@ -111,9 +103,26 @@ public class MultipleArrowsReward extends AbstractReward {
             Vector3f vector3f = vec32.toVector3f().rotate(quaternionf);
             projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), power, 1.0F);
 
-            bow.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
+            bow.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
             level.addFreshEntity(projectile);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, shotPitch);
+        }
+    }
+
+    /**
+     * Applies the enchantments that a bow gives to its arrows, like {@link BowItem#releaseUsing} does.
+     */
+    private static void applyEnchantments(AbstractArrow projectile, ItemStack bow) {
+        int power = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, bow);
+        if (power > 0) {
+            projectile.setBaseDamage(projectile.getBaseDamage() + power * 0.5D + 0.5D);
+        }
+        int punch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, bow);
+        if (punch > 0) {
+            projectile.setKnockback(punch);
+        }
+        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, bow) > 0) {
+            projectile.setSecondsOnFire(100);
         }
     }
 
@@ -131,6 +140,30 @@ public class MultipleArrowsReward extends AbstractReward {
         return amount;
     }
 
+    /**
+     * An arrow that disappears when it hits a block.
+     */
+    private static class ExtraArrow extends AbstractArrow {
+
+        private final ItemStack pickupItem;
+
+        private ExtraArrow(LivingEntity shooter, Level level, ItemStack pickupItem) {
+            super(EntityType.ARROW, shooter, level);
+            this.pickupItem = pickupItem;
+        }
+
+        @Override
+        protected @NotNull ItemStack getPickupItem() {
+            return this.pickupItem;
+        }
+
+        @Override
+        protected void onHitBlock(@NotNull BlockHitResult blockHitResult) {
+            super.onHitBlock(blockHitResult);
+            this.discard();
+        }
+    }
+
     public static class Serializer implements IRewardSerializer<MultipleArrowsReward> {
 
         @Override
@@ -139,12 +172,12 @@ public class MultipleArrowsReward extends AbstractReward {
         }
 
         @Override
-        public MultipleArrowsReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public MultipleArrowsReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new MultipleArrowsReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, MultipleArrowsReward type) {
+        public void toNetwork(FriendlyByteBuf buf, MultipleArrowsReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.amount, buf);
         }

@@ -34,7 +34,7 @@ public class ActionManager extends SimplePreparableReloadListener<List<IAction>>
         Map<ResourceLocation, Resource> resourceMap = resourceManager.listResources("arc", (resourceLocation) ->
                         resourceLocation.getPath().endsWith(".json")).entrySet().stream()
                 .collect(Collectors.toMap(entry ->
-                                ResourceLocation.fromNamespaceAndPath(
+                                new ResourceLocation(
                                         entry.getKey().getNamespace(),
                                         entry.getKey().getPath()
                                                 .substring(0, entry.getKey().getPath().length() - ".json".length())
@@ -76,7 +76,7 @@ public class ActionManager extends SimplePreparableReloadListener<List<IAction>>
                                     namespace = Arc.MOD_ID;
                                     resourcePath = relativePath;
                                 }
-                                ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, resourcePath);
+                                ResourceLocation location = new ResourceLocation(namespace, resourcePath);
                                 map.put(location, jsonElement);
                             } catch (Exception e) {
                                 Arc.API.LOGGER.error("Parsing error loading action from config {}", path, e);
@@ -126,7 +126,7 @@ public class ActionManager extends SimplePreparableReloadListener<List<IAction>>
      */
     public static IAction fromJson(ResourceLocation location, JsonObject jsonObject) {
         String type = GsonHelper.getAsString(jsonObject, "type");
-        return ArcRegistry.ACTION.getOptional(ResourceLocation.parse(type))
+        return ArcRegistry.ACTION.getOptional(new ResourceLocation(type))
                 .orElseThrow(() -> new JsonSyntaxException("Invalid or unsupported action type '" + type + "'"))
                 .getSerializer().fromJson(location, jsonObject);
     }

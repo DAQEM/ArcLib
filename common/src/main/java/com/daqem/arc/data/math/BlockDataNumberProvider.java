@@ -7,7 +7,7 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.BlockDataProperty;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 public class BlockDataNumberProvider implements INumberProvider {
@@ -49,12 +49,12 @@ public class BlockDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public BlockDataNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public BlockDataNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new BlockDataNumberProvider(buf.readEnum(BlockDataProperty.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, BlockDataNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, BlockDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.property);
         }

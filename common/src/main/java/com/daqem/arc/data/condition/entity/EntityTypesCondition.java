@@ -7,7 +7,7 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +57,7 @@ public class EntityTypesCondition extends AbstractCondition {
         }
 
         @Override
-        public EntityTypesCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public EntityTypesCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             int entityTypesSize = friendlyByteBuf.readVarInt();
 
             List<EntityType<?>> entityTypes = new ArrayList<>();
@@ -72,7 +72,7 @@ public class EntityTypesCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, EntityTypesCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, EntityTypesCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeVarInt(type.entityTypes.size());
             for (EntityType<?> entityType : type.entityTypes) {

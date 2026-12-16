@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
@@ -73,7 +73,7 @@ public class CreateExplosionReward extends AbstractReward {
         }
 
         @Override
-        public CreateExplosionReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public CreateExplosionReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new CreateExplosionReward(
                     chance,
                     priority,
@@ -84,7 +84,7 @@ public class CreateExplosionReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, CreateExplosionReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, CreateExplosionReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.radius, friendlyByteBuf);
             friendlyByteBuf.writeBoolean(type.causesFire);

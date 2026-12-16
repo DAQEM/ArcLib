@@ -7,7 +7,7 @@ import com.daqem.arc.api.action.holder.IActionHolderType;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.reward.IReward;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -36,12 +36,12 @@ public class GetAttackSpeedAction extends AbstractAction {
         }
 
         @Override
-        public GetAttackSpeedAction fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions) {
+        public GetAttackSpeedAction fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, ResourceLocation actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions) {
             return new GetAttackSpeedAction(location, actionHolderLocation, actionHolderType, rewards, conditions);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, GetAttackSpeedAction type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, GetAttackSpeedAction type) {
             IActionSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

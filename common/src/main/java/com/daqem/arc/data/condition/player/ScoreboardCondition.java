@@ -8,11 +8,10 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 
 public class ScoreboardCondition extends AbstractCondition {
@@ -38,7 +37,7 @@ public class ScoreboardCondition extends AbstractCondition {
         Scoreboard scoreboard = actionData.getPlayer().arc$getPlayer().level().getScoreboard();
         Objective objective = scoreboard.getObjective(this.objective);
         if (objective != null) {
-            int score = scoreboard.getOrCreatePlayerScore((ScoreHolder) actionData.getPlayer(), objective).get();
+            int score = scoreboard.getOrCreatePlayerScore(actionData.getPlayer().arc$getPlayer().getScoreboardName(), objective).getScore();
 
             double resolvedMin = min.resolve(actionData);
             double resolvedMax = max.resolve(actionData);
@@ -84,7 +83,7 @@ public class ScoreboardCondition extends AbstractCondition {
         }
 
         @Override
-        public ScoreboardCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public ScoreboardCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new ScoreboardCondition(
                     inverted,
                     friendlyByteBuf.readUtf(),
@@ -94,7 +93,7 @@ public class ScoreboardCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ScoreboardCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ScoreboardCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeUtf(type.objective);
             INumberProviderSerializer.toNetwork(type.min, friendlyByteBuf);

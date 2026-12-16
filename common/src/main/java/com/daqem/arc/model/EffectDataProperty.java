@@ -1,8 +1,8 @@
 package com.daqem.arc.model;
 
 import com.daqem.knot.api.codec.KnotStreamCodecs;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.daqem.knot.api.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ public enum EffectDataProperty implements StringRepresentable {
     };
 
     public static final StringRepresentable.EnumCodec<@NotNull EffectDataProperty> CODEC = StringRepresentable.fromEnum(EffectDataProperty::values);
-    public static final StreamCodec<RegistryFriendlyByteBuf, EffectDataProperty> STREAM_CODEC = KnotStreamCodecs.enumCodec(EffectDataProperty.class);
+    public static final StreamCodec<FriendlyByteBuf, EffectDataProperty> STREAM_CODEC = KnotStreamCodecs.enumCodec(EffectDataProperty.class);
 
     private final String name;
 

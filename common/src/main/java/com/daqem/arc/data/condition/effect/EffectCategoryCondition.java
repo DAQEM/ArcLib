@@ -6,7 +6,7 @@ import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -29,7 +29,7 @@ public class EffectCategoryCondition extends AbstractCondition {
     @Override
     public boolean isMet(ActionData actionData) {
         MobEffectInstance effectInstance = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
-        return effectInstance != null && effectInstance.getEffect().value().getCategory() == this.effectCategory;
+        return effectInstance != null && effectInstance.getEffect().getCategory() == this.effectCategory;
     }
 
     @Override
@@ -51,14 +51,14 @@ public class EffectCategoryCondition extends AbstractCondition {
         }
 
         @Override
-        public EffectCategoryCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public EffectCategoryCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new EffectCategoryCondition(
                     inverted,
                     friendlyByteBuf.readEnum(MobEffectCategory.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, EffectCategoryCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, EffectCategoryCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeEnum(type.effectCategory);
         }

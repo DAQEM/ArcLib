@@ -10,7 +10,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -63,7 +63,7 @@ public class PushEntityReward extends AbstractReward {
         }
 
         @Override
-        public PushEntityReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public PushEntityReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new PushEntityReward(
                     chance,
                     priority,
@@ -72,7 +72,7 @@ public class PushEntityReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, PushEntityReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, PushEntityReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.force, friendlyByteBuf);
         }

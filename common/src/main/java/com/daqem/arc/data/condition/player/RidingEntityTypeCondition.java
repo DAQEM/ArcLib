@@ -4,11 +4,11 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -48,12 +48,12 @@ public class RidingEntityTypeCondition extends AbstractCondition {
         }
 
         @Override
-        public RidingEntityTypeCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public RidingEntityTypeCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new RidingEntityTypeCondition(inverted, ByteBufCodecs.registry(Registries.ENTITY_TYPE).decode(friendlyByteBuf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, RidingEntityTypeCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, RidingEntityTypeCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             ByteBufCodecs.registry(Registries.ENTITY_TYPE).encode(friendlyByteBuf, type.entityType);
         }

@@ -6,7 +6,7 @@ import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Shearable;
@@ -36,12 +36,12 @@ public class ReadyForShearingCondition extends AbstractCondition {
         }
 
         @Override
-        public ReadyForShearingCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public ReadyForShearingCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new ReadyForShearingCondition(inverted);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ReadyForShearingCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ReadyForShearingCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

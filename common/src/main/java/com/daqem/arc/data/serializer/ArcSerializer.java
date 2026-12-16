@@ -4,6 +4,7 @@ import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.MathOperator;
 import com.daqem.arc.data.RegistryOpsContext;
+import com.daqem.arc.data.codec.MobEffectInstanceCodecs;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.model.*;
 import com.daqem.arc.model.target.ArcEntityTarget;
@@ -335,10 +336,10 @@ public interface ArcSerializer {
 
         if (element.isJsonPrimitive()) {
             MobEffect mobEffect = getMobEffect(jsonObject, key);
-            return new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), 200, 0, false, true);
+            return new MobEffectInstance(mobEffect, 200, 0, false, true);
         }
 
-        return MobEffectInstance.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()
+        return MobEffectInstanceCodecs.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()
                 .orElseGet(() -> {
                     if (defaultEffect != null) {
                         return new Pair<>(defaultEffect, null);
@@ -1094,7 +1095,7 @@ public interface ArcSerializer {
         if (element.isJsonObject()) {
             JsonObject obj = element.getAsJsonObject();
             String type = GsonHelper.getAsString(obj, "type");
-            return ArcRegistry.NUMBER_PROVIDER.getOptional(ResourceLocation.parse(type))
+            return ArcRegistry.NUMBER_PROVIDER.getOptional(new ResourceLocation(type))
                     .orElseThrow(() -> new JsonParseException("Unknown number provider type: " + type))
                     .getSerializer().fromJson(obj);
         }

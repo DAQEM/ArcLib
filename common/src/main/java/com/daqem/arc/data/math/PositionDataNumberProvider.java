@@ -8,7 +8,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.PositionDataProperty;
 import com.daqem.arc.model.target.ArcPositionTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,12 +68,12 @@ public class PositionDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public PositionDataNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public PositionDataNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new PositionDataNumberProvider(buf.readEnum(PositionDataProperty.class), buf.readEnum(ArcPositionTarget.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, PositionDataNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, PositionDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.property);
             buf.writeEnum(type.target);

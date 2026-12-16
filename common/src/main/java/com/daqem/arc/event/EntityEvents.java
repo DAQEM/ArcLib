@@ -8,7 +8,6 @@ import com.daqem.arc.api.player.ArcServerPlayer;
 import com.daqem.knot.Knot;
 import com.daqem.knot.events.EventPriority;
 import com.daqem.knot.events.EventResult;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
 public class EntityEvents {
@@ -21,7 +20,7 @@ public class EntityEvents {
                         .withData(IActionDataType.DAMAGE_SOURCE, damageSource)
                         .withData(IActionDataType.BLOCK_POSITION, serverPlayer.blockPosition())
                         .withData(IActionDataType.WORLD, serverPlayer.level())
-                        .withData(IActionDataType.EXP_DROP, serverPlayer.getExperienceReward(serverPlayer.serverLevel(), damageSource.getEntity()))
+                        .withData(IActionDataType.EXP_DROP, serverPlayer.getExperienceReward())
                         .build()
                         .sendToAction();
 
@@ -39,7 +38,7 @@ public class EntityEvents {
                         .withData(IActionDataType.DAMAGE_SOURCE, damageSource)
                         .withData(IActionDataType.BLOCK_POSITION, entity.blockPosition())
                         .withData(IActionDataType.WORLD, entity.level())
-                        .withData(IActionDataType.EXP_DROP, entity.getExperienceReward((ServerLevel) entity.level(), serverPlayer))
+                        .withData(IActionDataType.EXP_DROP, entity.getExperienceReward())
                         .build()
                         .sendToAction();
 

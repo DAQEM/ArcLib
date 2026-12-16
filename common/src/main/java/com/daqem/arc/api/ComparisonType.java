@@ -1,8 +1,8 @@
 package com.daqem.arc.api;
 
 import com.daqem.knot.api.codec.KnotStreamCodecs;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.daqem.knot.api.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,7 +15,7 @@ public enum ComparisonType implements StringRepresentable {
     LESS_THAN_OR_EQUAL("<=");
 
     public static final StringRepresentable.EnumCodec<@NotNull ComparisonType> CODEC = StringRepresentable.fromEnum(ComparisonType::values);
-    public static final StreamCodec<RegistryFriendlyByteBuf, ComparisonType> STREAM_CODEC = KnotStreamCodecs.enumCodec(ComparisonType.class);
+    public static final StreamCodec<FriendlyByteBuf, ComparisonType> STREAM_CODEC = KnotStreamCodecs.enumCodec(ComparisonType.class);
 
     private final String symbol;
 

@@ -11,7 +11,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.mixin.MobEffectInstanceAccessor;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -56,12 +56,12 @@ public class EffectDurationMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public EffectDurationMultiplierReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public EffectDurationMultiplierReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new EffectDurationMultiplierReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EffectDurationMultiplierReward type) {
+        public void toNetwork(FriendlyByteBuf buf, EffectDurationMultiplierReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.multiplier, buf);
         }

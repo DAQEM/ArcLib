@@ -4,7 +4,7 @@ import com.daqem.arc.api.action.holder.AbstractActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderSerializer;
 import com.daqem.arc.api.action.holder.IActionHolderType;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public final class PlayerActionHolder extends AbstractActionHolder {
@@ -26,12 +26,12 @@ public final class PlayerActionHolder extends AbstractActionHolder {
         }
 
         @Override
-        public PlayerActionHolder fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation location) {
+        public PlayerActionHolder fromNetwork(FriendlyByteBuf friendlyByteBuf, ResourceLocation location) {
             return new PlayerActionHolder(location);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, PlayerActionHolder type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, PlayerActionHolder type) {
             IActionHolderSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

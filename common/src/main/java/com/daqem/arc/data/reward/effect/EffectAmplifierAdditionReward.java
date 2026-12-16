@@ -11,8 +11,9 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.mixin.MobEffectInstanceAccessor;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class EffectAmplifierAdditionReward extends AbstractReward {
@@ -34,7 +35,7 @@ public class EffectAmplifierAdditionReward extends AbstractReward {
         MobEffectInstance effect = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         if (effect != null) {
             int resolvedAddition = (int) Math.round(addition.resolve(actionData));
-            var newAmplifier = Math.clamp(effect.getAmplifier() + resolvedAddition, 0, 255);
+            var newAmplifier = Mth.clamp(effect.getAmplifier() + resolvedAddition, 0, 255);
             ((MobEffectInstanceAccessor) effect).arc$setAmplifier(newAmplifier);
         }
         return new ActionResult();
@@ -56,12 +57,12 @@ public class EffectAmplifierAdditionReward extends AbstractReward {
         }
 
         @Override
-        public EffectAmplifierAdditionReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public EffectAmplifierAdditionReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new EffectAmplifierAdditionReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EffectAmplifierAdditionReward type) {
+        public void toNetwork(FriendlyByteBuf buf, EffectAmplifierAdditionReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.addition, buf);
         }

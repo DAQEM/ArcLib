@@ -8,7 +8,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -47,12 +47,12 @@ public class ChanceCondition extends AbstractCondition {
         }
 
         @Override
-        public ChanceCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ChanceCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new ChanceCondition(inverted, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ChanceCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, ChanceCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.chance, buf);
         }

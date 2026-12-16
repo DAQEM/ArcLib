@@ -4,10 +4,10 @@ import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderSerializer;
 import com.daqem.arc.data.ActionHolderManager;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,7 +18,7 @@ public record ClientboundSyncPlayerActionHoldersPacket(List<IActionHolder> actio
 
     public static final Type<@NotNull ClientboundSyncPlayerActionHoldersPacket> TYPE = new Type<>(Arc.API.getId("clientbound_sync_player_action_holders_packet"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSyncPlayerActionHoldersPacket> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSyncPlayerActionHoldersPacket> STREAM_CODEC = StreamCodec.composite(
             IActionHolderSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()),
             ClientboundSyncPlayerActionHoldersPacket::actionHolders,
             ClientboundSyncPlayerActionHoldersPacket::new

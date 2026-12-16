@@ -4,26 +4,26 @@ import com.daqem.arc.api.action.IAction;
 import com.daqem.arc.api.action.IActionSerializer;
 import com.daqem.arc.data.serializer.ArcSerializer;
 import com.daqem.arc.registry.ArcRegistry;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
 public interface IActionHolderSerializer<T extends IActionHolder> extends ArcSerializer {
 
-    StreamCodec<RegistryFriendlyByteBuf, IActionHolder> STREAM_CODEC = StreamCodec.of(
+    StreamCodec<FriendlyByteBuf, IActionHolder> STREAM_CODEC = StreamCodec.of(
             (buf, action) -> toNetwork(action, buf),
             IActionHolderSerializer::fromNetwork
     );
 
     T fromJson(JsonObject jsonObject, ResourceLocation location);
 
-    T fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation location);
+    T fromNetwork(FriendlyByteBuf friendlyByteBuf, ResourceLocation location);
 
-    static IActionHolder fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf) {
+    static IActionHolder fromNetwork(FriendlyByteBuf friendlyByteBuf) {
         ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
         ResourceLocation resourceLocation2 = friendlyByteBuf.readResourceLocation();
         return ArcRegistry.ACTION_HOLDER.getOptional(resourceLocation).orElseThrow(
@@ -31,7 +31,7 @@ public interface IActionHolderSerializer<T extends IActionHolder> extends ArcSer
         ).getSerializer().fromNetwork(resourceLocation2, friendlyByteBuf);
     }
 
-    static <T extends IActionHolder> void toNetwork(T actionHolder, RegistryFriendlyByteBuf friendlyByteBuf) {
+    static <T extends IActionHolder> void toNetwork(T actionHolder, FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeResourceLocation(ArcRegistry.ACTION_HOLDER.getKey(actionHolder.getType()));
         friendlyByteBuf.writeResourceLocation(actionHolder.getIdentifier());
         ((IActionHolderSerializer<T>)actionHolder.getSerializer()).toNetwork(friendlyByteBuf, actionHolder);
@@ -42,14 +42,14 @@ public interface IActionHolderSerializer<T extends IActionHolder> extends ArcSer
         return fromJson(jsonObject, location);
     }
 
-    default T fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf) {
+    default T fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf) {
         var actionHolder = fromNetwork(friendlyByteBuf, location);
         List<IAction> actions = IActionSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf);
         actionHolder.addActions(actions);
         return actionHolder;
     }
 
-    default void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, T type) {
+    default void toNetwork(FriendlyByteBuf friendlyByteBuf, T type) {
         List<IAction> actions = type.getActions();
         IActionSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, actions);
     }

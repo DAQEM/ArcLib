@@ -5,12 +5,13 @@ import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Recipe;
 
 import java.util.Collection;
 import java.util.List;
@@ -27,8 +28,8 @@ public class GiveRecipesReward extends AbstractReward {
     @Override
     public ActionResult apply(ActionData actionData) {
         if (actionData.getPlayer().arc$getPlayer() instanceof ServerPlayer player) {
-            Collection<RecipeHolder<?>> recipesToUnlock = player.level().getServer().getRecipeManager().getRecipes().stream()
-                    .filter(recipe -> this.recipes.contains(recipe.id()))
+            Collection<Recipe<?>> recipesToUnlock = player.level().getServer().getRecipeManager().getRecipes().stream()
+                    .filter(recipe -> this.recipes.contains(recipe.getId()))
                     .toList();
             player.awardRecipes(recipesToUnlock);
         }
@@ -52,14 +53,14 @@ public class GiveRecipesReward extends AbstractReward {
         }
 
         @Override
-        public GiveRecipesReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
-            return new GiveRecipesReward(chance, priority, ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
+        public GiveRecipesReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+            return new GiveRecipesReward(chance, priority, KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, GiveRecipesReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, GiveRecipesReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
+            KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
         }
     }
 }

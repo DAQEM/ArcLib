@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
+## [2.0.0-PR1] - 2026-12-16
+
+Minecraft 1.20.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.
+
+### Added
+- Added unit tests that send every action, condition, reward, and number provider through JSON and a packet, and tests for the item and effect formats.
+
+### Changed
+- Backported ArcLib `9.2.0-PR3` and `testmod` from Minecraft 1.21.1 to Minecraft 1.20.1 across Fabric and Forge (Java 17, Fabric API `0.92.13+1.20.1`, Fabric Loader `0.20.1`, Forge `47.4.29`, Parchment `2023.09.03`, Fabric Loom `1.10.5`, ModDevGradle `2.0.150`, Gradle `8.14.9`). All actions, rewards, conditions, number providers, and screens of 9.2.0-PR3 are kept.
+- Forge replaces NeoForge: `arc-forge` takes the place of `arc-neoforge`, and the `com.daqem.arc.neoforge` package is now `com.daqem.arc.forge`.
+- Updated upstream DAQEM library dependencies to Knot, UILib, and YAMLConfig `2.0.0-PR1`.
+- **Datapacks:** Minecraft 1.20.1 has no item components, so an item has a `tag` instead of `components`. It is an object (`"tag": {"CustomModelData": 1}`), or a string in the format of commands (`"tag": "{CustomModelData:1}"`) when a number needs a type.
+- **Datapacks:** `check_components` keeps its name and compares the tag of the item. `exact` ignores `Damage: 0`, which Minecraft adds to every damageable item. `contains` checks every entry of the tag, and the name, lore, and color of the item one by one. Numbers only have to have the same value.
+- **Datapacks:** the folders of Minecraft 1.20.1 are plural, such as `recipes` and `tags/items`. Actions stay in `data/<namespace>/arc`.
+- **Breaking for addons:** packets and serializers use `FriendlyByteBuf` instead of `RegistryFriendlyByteBuf`, and the `StreamCodec` and `ByteBufCodecs` of Knot.
+- **Breaking for addons:** effects, enchantments, and attributes are used directly instead of through a `Holder`. `IActionDataType.ADVANCEMENT` is an `Advancement`.
+
+### Removed
+- Removed `ArcItemTarget.BODY`, as Minecraft 1.20.1 has no body equipment slot.
+
+### Fixed
+- Fixed the `arc:on_horse_ride`, `arc:on_horse_ride_start`, and `arc:on_horse_ride_stop` actions, which would never fire on Minecraft 1.20.1, as it passes a distance of zero for the rider of a vehicle.
+
 ## [9.2.0-PR3] - 2026-12-15
 
 Minecraft 1.21.1. Snapshot build, published to `https://maven.daqem.com/snapshots` only.

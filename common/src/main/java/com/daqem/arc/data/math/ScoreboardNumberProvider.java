@@ -7,11 +7,10 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 
 public class ScoreboardNumberProvider implements INumberProvider {
@@ -27,11 +26,11 @@ public class ScoreboardNumberProvider implements INumberProvider {
     @Override
     public double resolve(ActionData actionData) {
         Entity entity = target.getEntity(actionData);
-        if (entity instanceof ScoreHolder scoreHolder) {
+        if (entity != null) {
             Scoreboard scoreboard = entity.level().getScoreboard();
             Objective objective = scoreboard.getObjective(objectiveName);
             if (objective != null) {
-                return scoreboard.getOrCreatePlayerScore(scoreHolder, objective).get();
+                return scoreboard.getOrCreatePlayerScore(entity.getScoreboardName(), objective).getScore();
             }
         }
         return 0.0;
@@ -65,12 +64,12 @@ public class ScoreboardNumberProvider implements INumberProvider {
         }
 
         @Override
-        public ScoreboardNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public ScoreboardNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new ScoreboardNumberProvider(buf.readUtf(), buf.readEnum(ArcEntityTarget.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ScoreboardNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, ScoreboardNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeUtf(type.objectiveName);
             buf.writeEnum(type.target);

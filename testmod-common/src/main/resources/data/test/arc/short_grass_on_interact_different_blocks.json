@@ -47,7 +47,7 @@
     {
       "type": "arc:item",
         "item": {
-            "id": "minecraft:short_grass",
+            "id": "minecraft:grass",
             "count": 1
         }
     }

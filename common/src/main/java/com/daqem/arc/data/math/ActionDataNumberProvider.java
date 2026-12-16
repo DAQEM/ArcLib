@@ -7,7 +7,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -56,12 +56,12 @@ public class ActionDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public ActionDataNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public ActionDataNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new ActionDataNumberProvider(buf.readResourceLocation());
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ActionDataNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, ActionDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeResourceLocation(type.dataTypeId);
         }

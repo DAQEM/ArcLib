@@ -7,7 +7,7 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcPositionTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.phys.Vec3;
@@ -70,7 +70,7 @@ public class DistanceNumberProvider implements INumberProvider {
         }
 
         @Override
-        public DistanceNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public DistanceNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new DistanceNumberProvider(
                     buf.readEnum(ArcPositionTarget.class),
                     buf.readEnum(ArcPositionTarget.class),
@@ -79,7 +79,7 @@ public class DistanceNumberProvider implements INumberProvider {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, DistanceNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, DistanceNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.from);
             buf.writeEnum(type.to);

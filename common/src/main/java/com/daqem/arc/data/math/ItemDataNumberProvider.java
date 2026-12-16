@@ -8,7 +8,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ItemDataProperty;
 import com.daqem.arc.model.target.ArcItemTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -61,7 +61,7 @@ public class ItemDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public ItemDataNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public ItemDataNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new ItemDataNumberProvider(
                     buf.readEnum(ArcItemTarget.class),
                     buf.readEnum(ItemDataProperty.class)
@@ -69,7 +69,7 @@ public class ItemDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ItemDataNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, ItemDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.target);
             buf.writeEnum(type.property);
