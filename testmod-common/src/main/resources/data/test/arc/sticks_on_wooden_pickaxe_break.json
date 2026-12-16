@@ -7,7 +7,8 @@
   "conditions": [
     {
       "type": "arc:item",
-      "item": "minecraft:wooden_pickaxe"
+      "item": "minecraft:wooden_pickaxe",
+      "check_components": "none"
     }
   ],
   "rewards": [
