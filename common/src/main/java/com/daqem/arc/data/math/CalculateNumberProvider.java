@@ -9,7 +9,7 @@ import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -77,7 +77,7 @@ public class CalculateNumberProvider implements INumberProvider {
         }
 
         @Override
-        public CalculateNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public CalculateNumberProvider fromNetwork(FriendlyByteBuf buf) {
             INumberProvider base = INumberProviderSerializer.fromNetworkStatic(buf);
             int size = buf.readVarInt();
             List<Modifier> modifiers = new ArrayList<>(size);
@@ -90,7 +90,7 @@ public class CalculateNumberProvider implements INumberProvider {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, CalculateNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, CalculateNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.base, buf);
             buf.writeVarInt(type.modifiers.size());

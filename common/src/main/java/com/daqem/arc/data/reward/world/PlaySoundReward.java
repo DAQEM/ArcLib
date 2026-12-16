@@ -11,7 +11,8 @@ import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.model.target.ArcPositionTarget;
 import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -95,11 +96,11 @@ public class PlaySoundReward extends AbstractReward {
         }
 
         @Override
-        public PlaySoundReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public PlaySoundReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new PlaySoundReward(
                     chance,
                     priority,
-                    SoundEvent.STREAM_CODEC.decode(friendlyByteBuf),
+                    friendlyByteBuf.readById(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), SoundEvent::readFromNetwork),
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf),
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf),
                     friendlyByteBuf.readEnum(ArcPositionTarget.class),
@@ -108,9 +109,9 @@ public class PlaySoundReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, PlaySoundReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, PlaySoundReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            SoundEvent.STREAM_CODEC.encode(friendlyByteBuf, type.soundEvent);
+            friendlyByteBuf.writeId(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), type.soundEvent, (buf, sound) -> sound.writeToNetwork(buf));
             INumberProviderSerializer.toNetwork(type.volume, friendlyByteBuf);
             INumberProviderSerializer.toNetwork(type.pitch, friendlyByteBuf);
             friendlyByteBuf.writeEnum(type.positionTarget);

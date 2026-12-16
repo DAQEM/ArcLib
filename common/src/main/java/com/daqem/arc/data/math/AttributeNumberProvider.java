@@ -7,9 +7,8 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -30,8 +29,7 @@ public class AttributeNumberProvider implements INumberProvider {
     public double resolve(ActionData actionData) {
         Entity entity = target.getEntity(actionData);
         if (entity instanceof LivingEntity livingEntity) {
-            // Attributes are looked up by the holder of the registry, a direct holder never matches
-            Holder<Attribute> attribute = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).orElse(null);
+            Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(attributeId);
             if (attribute != null && livingEntity.getAttributes().hasAttribute(attribute)) {
                 return livingEntity.getAttributeValue(attribute);
             }
@@ -67,12 +65,12 @@ public class AttributeNumberProvider implements INumberProvider {
         }
 
         @Override
-        public AttributeNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public AttributeNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new AttributeNumberProvider(buf.readResourceLocation(), buf.readEnum(ArcEntityTarget.class));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, AttributeNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, AttributeNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeResourceLocation(type.attributeId);
             buf.writeEnum(type.target);

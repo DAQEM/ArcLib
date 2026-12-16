@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
@@ -68,7 +68,7 @@ public class LaunchPlayerReward extends AbstractReward {
         }
 
         @Override
-        public LaunchPlayerReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public LaunchPlayerReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new LaunchPlayerReward(chance, priority,
                     INumberProviderSerializer.fromNetworkStatic(buf),
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -77,7 +77,7 @@ public class LaunchPlayerReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, LaunchPlayerReward type) {
+        public void toNetwork(FriendlyByteBuf buf, LaunchPlayerReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.forceX, buf);
             INumberProviderSerializer.toNetwork(type.forceY, buf);

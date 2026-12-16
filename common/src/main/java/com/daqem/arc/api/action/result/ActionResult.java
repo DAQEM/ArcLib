@@ -1,6 +1,5 @@
 package com.daqem.arc.api.action.result;
 
-import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 
 import java.util.ArrayList;
@@ -12,7 +11,7 @@ public final class ActionResult {
     private float destroySpeedModifier = 1.0F;
     private float attackSpeedModifier = 1.0F;
     private float damageModifier = 1.0F;
-    private List<Holder<MobEffect>> cancelEffects = new ArrayList<>();
+    private List<MobEffect> cancelEffects = new ArrayList<>();
 
     public ActionResult merge(ActionResult other) {
         this.cancelAction = this.cancelAction || other.cancelAction;
@@ -44,7 +43,7 @@ public final class ActionResult {
         return damageModifier;
     }
 
-    public List<Holder<MobEffect>> getCancelEffects() {
+    public List<MobEffect> getCancelEffects() {
         return cancelEffects;
     }
 
@@ -63,12 +62,12 @@ public final class ActionResult {
         return this;
     }
 
-    public ActionResult withCancelEffects(List<Holder<MobEffect>> cancelEffects) {
+    public ActionResult withCancelEffects(List<MobEffect> cancelEffects) {
         this.cancelEffects.addAll(cancelEffects);
         return this;
     }
 
-    public ActionResult withCancelEffect(Holder<MobEffect> cancelEffect) {
+    public ActionResult withCancelEffect(MobEffect cancelEffect) {
         this.cancelEffects.add(cancelEffect);
         return this;
     }

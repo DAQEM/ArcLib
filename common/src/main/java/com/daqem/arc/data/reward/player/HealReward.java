@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
@@ -56,12 +56,12 @@ public class HealReward extends AbstractReward {
         }
 
         @Override
-        public HealReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public HealReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new HealReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf), buf.readBoolean());
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, HealReward type) {
+        public void toNetwork(FriendlyByteBuf buf, HealReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.amount, buf);
             buf.writeBoolean(type.isPercentage);

@@ -6,7 +6,7 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 
 public class CancelActionReward extends AbstractReward {
 
@@ -32,12 +32,12 @@ public class CancelActionReward extends AbstractReward {
         }
 
         @Override
-        public CancelActionReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public CancelActionReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new CancelActionReward(chance, priority);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, CancelActionReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, CancelActionReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

@@ -2,12 +2,14 @@ package com.daqem.arc.model;
 
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.entity.IEntityDataResolver;
+import com.daqem.arc.data.codec.StrictOptionalField;
 import com.daqem.arc.registry.EntityDataRegistry;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
@@ -19,12 +21,12 @@ public record EntityDataProperty(ResourceLocation id, String value, ComparisonTy
             instance.group(
                     ResourceLocation.CODEC.fieldOf("id").forGetter(EntityDataProperty::id),
                     Codec.STRING.fieldOf("value").forGetter(EntityDataProperty::value),
-                    ComparisonType.CODEC.optionalFieldOf("comparison", ComparisonType.EQUAL).forGetter(EntityDataProperty::comparisonType)
+                    StrictOptionalField.of("comparison", ComparisonType.CODEC, ComparisonType.EQUAL).forGetter(EntityDataProperty::comparisonType)
             ).apply(instance, EntityDataProperty::new)
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, EntityDataProperty> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, EntityDataProperty> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.RESOURCE_LOCATION,
             EntityDataProperty::id,
             ByteBufCodecs.STRING_UTF8,
             EntityDataProperty::value,

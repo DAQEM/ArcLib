@@ -19,8 +19,8 @@
       "items": [
         {
           "id": "minecraft:diamond_helmet",
-          "components": {
-            "minecraft:custom_model_data": 1
+          "tag": {
+            "CustomModelData": 1
           }
         }
       ]

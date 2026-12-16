@@ -6,7 +6,7 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ArcWeatherType;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -51,7 +51,7 @@ public class WeatherCondition extends AbstractCondition {
         }
 
         @Override
-        public WeatherCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public WeatherCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new WeatherCondition(
                     inverted,
                     friendlyByteBuf.readEnum(ArcWeatherType.class)
@@ -59,7 +59,7 @@ public class WeatherCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, WeatherCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, WeatherCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeEnum(type.weatherType);
         }

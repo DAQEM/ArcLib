@@ -10,7 +10,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -74,7 +74,7 @@ public class TargetHealthCondition extends AbstractCondition {
         }
 
         @Override
-        public TargetHealthCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public TargetHealthCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new TargetHealthCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -84,7 +84,7 @@ public class TargetHealthCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, TargetHealthCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, TargetHealthCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.health, buf);
             buf.writeEnum(type.comparisonType);

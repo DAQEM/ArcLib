@@ -8,7 +8,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -71,7 +71,7 @@ public class TimeOfDayCondition extends AbstractCondition {
         }
 
         @Override
-        public TimeOfDayCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public TimeOfDayCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new TimeOfDayCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf),
@@ -80,7 +80,7 @@ public class TimeOfDayCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, TimeOfDayCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, TimeOfDayCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.minTime, friendlyByteBuf);
             INumberProviderSerializer.toNetwork(type.maxTime, friendlyByteBuf);

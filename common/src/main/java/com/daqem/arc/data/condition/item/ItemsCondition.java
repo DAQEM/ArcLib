@@ -9,6 +9,7 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.RegistryOpsContext;
 import com.daqem.arc.model.ArcItemStack;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -17,10 +18,9 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -128,14 +128,16 @@ public class ItemsCondition extends AbstractCondition {
                     String str = element.getAsString();
                     if (str.startsWith("#")) {
                         // Store the tag to be evaluated at runtime
-                        TagKey<Item> tagKey = TagKey.create(Registries.ITEM, ResourceLocation.parse(str.substring(1)));
+                        TagKey<Item> tagKey = TagKey.create(Registries.ITEM, new ResourceLocation(str.substring(1)));
                         itemTags.add(tagKey);
                     } else {
-                        BuiltInRegistries.ITEM.getHolder(ResourceLocation.parse(str)).ifPresent(item ->
+                        BuiltInRegistries.ITEM.getOptional(new ResourceLocation(str)).ifPresent(item ->
                                 items.add(new ArcItemStack(new ItemStack(item))));
                     }
                 } else if (element.isJsonObject()) {
-                    ArcItemStack stack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).getOrThrow(JsonParseException::new);
+                    ArcItemStack stack = ArcItemStack.CODEC.parse(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).getOrThrow(false, error -> {
+                        throw new JsonParseException(error);
+                    });
                     items.add(stack);
                 }
             }
@@ -144,7 +146,7 @@ public class ItemsCondition extends AbstractCondition {
         }
 
         @Override
-        public ItemsCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ItemsCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             ComponentMatchType componentMatchType = buf.readEnum(ComponentMatchType.class);
             List<ArcItemStack> items = ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
 
@@ -158,7 +160,7 @@ public class ItemsCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ItemsCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, ItemsCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.componentMatchType);
             ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, type.items);

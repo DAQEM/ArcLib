@@ -1,11 +1,11 @@
 package com.daqem.arc.model;
 
 import com.daqem.arc.api.ComparisonType;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 
 public record ArcProperty(String name, String value, ComparisonType comparisonType) {
 
@@ -17,7 +17,7 @@ public record ArcProperty(String name, String value, ComparisonType comparisonTy
             ).apply(instance, ArcProperty::new)
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ArcProperty> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<FriendlyByteBuf, ArcProperty> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             ArcProperty::name,
             ByteBufCodecs.STRING_UTF8,

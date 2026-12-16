@@ -10,7 +10,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.model.target.ArcItemTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -83,7 +83,7 @@ public class ItemDurabilityCondition extends AbstractCondition {
         }
 
         @Override
-        public ItemDurabilityCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ItemDurabilityCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new ItemDurabilityCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -94,7 +94,7 @@ public class ItemDurabilityCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ItemDurabilityCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, ItemDurabilityCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.durability, buf);
             buf.writeEnum(type.comparisonType);

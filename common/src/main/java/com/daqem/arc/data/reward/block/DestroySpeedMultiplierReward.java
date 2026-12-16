@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 public class DestroySpeedMultiplierReward extends AbstractReward {
@@ -47,12 +47,12 @@ public class DestroySpeedMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public DestroySpeedMultiplierReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public DestroySpeedMultiplierReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new DestroySpeedMultiplierReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, DestroySpeedMultiplierReward type) {
+        public void toNetwork(FriendlyByteBuf buf, DestroySpeedMultiplierReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.multiplier, buf);
         }

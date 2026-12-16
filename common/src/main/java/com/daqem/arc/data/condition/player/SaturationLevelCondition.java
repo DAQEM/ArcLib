@@ -9,7 +9,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -61,7 +61,7 @@ public class SaturationLevelCondition extends AbstractCondition {
         }
 
         @Override
-        public SaturationLevelCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public SaturationLevelCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new SaturationLevelCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf),
@@ -70,7 +70,7 @@ public class SaturationLevelCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, SaturationLevelCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, SaturationLevelCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.saturationLevel, friendlyByteBuf);
             friendlyByteBuf.writeEnum(type.comparisonType);

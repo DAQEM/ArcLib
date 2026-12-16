@@ -10,7 +10,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.player.BlockPosCache;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
 public class NotInBlockPosCacheCondition  extends AbstractCondition {
@@ -44,12 +44,12 @@ public class NotInBlockPosCacheCondition  extends AbstractCondition {
         }
 
         @Override
-        public NotInBlockPosCacheCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public NotInBlockPosCacheCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new NotInBlockPosCacheCondition(inverted);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, NotInBlockPosCacheCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, NotInBlockPosCacheCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

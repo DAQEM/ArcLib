@@ -9,8 +9,9 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -67,19 +68,19 @@ public class ItemReward extends AbstractReward {
         }
 
         @Override
-        public ItemReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public ItemReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new ItemReward(
                     chance,
                     priority,
-                    ItemStack.STREAM_CODEC.decode(friendlyByteBuf),
+                    KnotStreamCodecs.ITEM_STACK.decode(friendlyByteBuf),
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf)
             );
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ItemReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ItemReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            ItemStack.STREAM_CODEC.encode(friendlyByteBuf, type.itemStack);
+            KnotStreamCodecs.ITEM_STACK.encode(friendlyByteBuf, type.itemStack);
             INumberProviderSerializer.toNetwork(type.amount, friendlyByteBuf);
         }
     }

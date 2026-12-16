@@ -10,7 +10,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.model.ArcWeatherType;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
@@ -69,7 +69,7 @@ public class ChangeWeatherReward extends AbstractReward {
         }
 
         @Override
-        public ChangeWeatherReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public ChangeWeatherReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new ChangeWeatherReward(
                     chance,
                     priority,
@@ -79,7 +79,7 @@ public class ChangeWeatherReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ChangeWeatherReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ChangeWeatherReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeEnum(type.weatherType);
             INumberProviderSerializer.toNetwork(type.duration, friendlyByteBuf);

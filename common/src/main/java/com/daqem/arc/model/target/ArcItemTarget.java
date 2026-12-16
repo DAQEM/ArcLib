@@ -14,7 +14,6 @@ public enum ArcItemTarget {
     BOOTS(EquipmentSlot.FEET),
     MAIN_HAND(EquipmentSlot.MAINHAND),
     OFF_HAND(EquipmentSlot.OFFHAND),
-    BODY(EquipmentSlot.BODY),
     ACTION(null);
 
     private final EquipmentSlot equipmentSlot;
@@ -44,7 +43,7 @@ public enum ArcItemTarget {
             if (stack == null || stack.isEmpty()) {
                 return null;
             }
-            return livingEntity.getEquipmentSlotForItem(stack);
+            return LivingEntity.getEquipmentSlotForItem(stack);
         }
         return this.equipmentSlot;
     }

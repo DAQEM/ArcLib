@@ -6,8 +6,9 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.codec.MobEffectInstanceCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -32,14 +33,14 @@ public class EffectCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription(effectInstance.getEffect().value().getDisplayName());
+        return getDescription(effectInstance.getEffect().getDisplayName());
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
         MobEffectInstance effectInstance = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         if (effectInstance != null) {
-            if (effectInstance.getEffect().value() == this.effectInstance.getEffect().value()) {
+            if (effectInstance.getEffect() == this.effectInstance.getEffect()) {
                 if (checkAmplifier) {
                     if (!amplifierComparisonType.compare(effectInstance.getAmplifier(), this.effectInstance.getAmplifier())) {
                         return false;
@@ -96,10 +97,10 @@ public class EffectCondition extends AbstractCondition {
         }
 
         @Override
-        public EffectCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public EffectCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new EffectCondition(
                     inverted,
-                    MobEffectInstance.STREAM_CODEC.decode(friendlyByteBuf),
+                    MobEffectInstanceCodecs.STREAM_CODEC.decode(friendlyByteBuf),
                     friendlyByteBuf.readBoolean(),
                     friendlyByteBuf.readEnum(ComparisonType.class),
                     friendlyByteBuf.readBoolean(),
@@ -108,9 +109,9 @@ public class EffectCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, EffectCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, EffectCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            MobEffectInstance.STREAM_CODEC.encode(friendlyByteBuf, type.effectInstance);
+            MobEffectInstanceCodecs.STREAM_CODEC.encode(friendlyByteBuf, type.effectInstance);
             friendlyByteBuf.writeBoolean(type.checkAmplifier);
             friendlyByteBuf.writeEnum(type.amplifierComparisonType);
             friendlyByteBuf.writeBoolean(type.checkDuration);

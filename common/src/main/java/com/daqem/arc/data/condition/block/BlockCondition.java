@@ -7,7 +7,7 @@ import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ArcBlockState;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -57,7 +57,7 @@ public class BlockCondition extends AbstractCondition {
         }
 
         @Override
-        public BlockCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public BlockCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new BlockCondition(
                     inverted,
                     ArcBlockState.STREAM_CODEC.decode(friendlyByteBuf)
@@ -65,7 +65,7 @@ public class BlockCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, BlockCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, BlockCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             ArcBlockState.STREAM_CODEC.encode(friendlyByteBuf, type.blockState);
         }

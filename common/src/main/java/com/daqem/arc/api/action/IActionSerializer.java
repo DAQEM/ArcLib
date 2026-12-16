@@ -8,11 +8,11 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.data.RegistryOpsContext;
 import com.daqem.arc.data.serializer.ArcSerializer;
 import com.daqem.arc.registry.ArcRegistry;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
@@ -22,16 +22,16 @@ import java.util.Objects;
 
 public interface IActionSerializer<T extends IAction> extends ArcSerializer {
 
-    StreamCodec<RegistryFriendlyByteBuf, IAction> STREAM_CODEC = StreamCodec.of(
+    StreamCodec<FriendlyByteBuf, IAction> STREAM_CODEC = StreamCodec.of(
             (buf, action) -> toNetwork(action, buf),
             IActionSerializer::fromNetwork
     );
 
     T fromJson(ResourceLocation location, JsonObject jsonObject, ResourceLocation actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions);
 
-    T fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, ResourceLocation actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions);
+    T fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, ResourceLocation actionHolderLocation, IActionHolderType<?> actionHolderType, List<IReward> rewards, List<ICondition> conditions);
 
-    static IAction fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf) {
+    static IAction fromNetwork(FriendlyByteBuf friendlyByteBuf) {
         ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
         ResourceLocation resourceLocation2 = friendlyByteBuf.readResourceLocation();
         return ArcRegistry.ACTION.getOptional(resourceLocation).orElseThrow(
@@ -40,7 +40,7 @@ public interface IActionSerializer<T extends IAction> extends ArcSerializer {
     }
 
     @SuppressWarnings("unchecked")
-    static <T extends IAction> void toNetwork(T action, RegistryFriendlyByteBuf friendlyByteBuf) {
+    static <T extends IAction> void toNetwork(T action, FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeResourceLocation(Objects.requireNonNull(ArcRegistry.ACTION.getKey(action.getType())));
         friendlyByteBuf.writeResourceLocation(action.getIdentifier());
         ((IActionSerializer<T>) action.getSerializer()).toNetwork(friendlyByteBuf, action);
@@ -77,7 +77,7 @@ public interface IActionSerializer<T extends IAction> extends ArcSerializer {
                 rewards, conditions);
     }
 
-    default T fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf) {
+    default T fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf) {
         ResourceLocation actionHolderLocation = friendlyByteBuf.readResourceLocation();
         IActionHolderType<?> actionHolderType = ArcRegistry.ACTION_HOLDER.getOptional(friendlyByteBuf.readResourceLocation()).orElse(null);
 
@@ -96,7 +96,7 @@ public interface IActionSerializer<T extends IAction> extends ArcSerializer {
         return fromNetwork(location, friendlyByteBuf, actionHolderLocation, actionHolderType, rewards, conditions);
     }
 
-    default void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, T type) {
+    default void toNetwork(FriendlyByteBuf friendlyByteBuf, T type) {
         friendlyByteBuf.writeResourceLocation(type.getActionHolderLocation());
         friendlyByteBuf.writeResourceLocation(type.getActionHolderType().getIdentifier());
         List<IReward> rewards = type.getRewards();

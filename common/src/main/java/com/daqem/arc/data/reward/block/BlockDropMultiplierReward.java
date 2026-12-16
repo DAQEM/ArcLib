@@ -11,7 +11,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -86,12 +86,12 @@ public class BlockDropMultiplierReward extends AbstractReward {
         }
 
         @Override
-        public BlockDropMultiplierReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public BlockDropMultiplierReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new BlockDropMultiplierReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, BlockDropMultiplierReward type) {
+        public void toNetwork(FriendlyByteBuf buf, BlockDropMultiplierReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.multiplier, buf);
         }

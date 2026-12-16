@@ -1,8 +1,8 @@
 package com.daqem.arc.api.math;
 
 import com.daqem.knot.api.codec.KnotStreamCodecs;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
+import com.daqem.knot.api.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +17,7 @@ public enum MathOperator implements StringRepresentable {
     MAX("max");
 
     public static final StringRepresentable.EnumCodec<@NotNull MathOperator> CODEC = StringRepresentable.fromEnum(MathOperator::values);
-    public static final StreamCodec<RegistryFriendlyByteBuf, MathOperator> STREAM_CODEC = KnotStreamCodecs.enumCodec(MathOperator.class);
+    public static final StreamCodec<FriendlyByteBuf, MathOperator> STREAM_CODEC = KnotStreamCodecs.enumCodec(MathOperator.class);
 
     private final String name;
 

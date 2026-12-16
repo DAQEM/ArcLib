@@ -7,9 +7,9 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.ArcEnchantment;
 import com.daqem.arc.model.target.ArcItemTarget;
+import com.daqem.knot.api.codec.ByteBufCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,7 +56,7 @@ public class EnchantItemReward extends AbstractReward {
         }
 
         @Override
-        public EnchantItemReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public EnchantItemReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new EnchantItemReward(
                     chance,
                     priority,
@@ -66,7 +66,7 @@ public class EnchantItemReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, EnchantItemReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, EnchantItemReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             ArcEnchantment.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.enchantments);
             friendlyByteBuf.writeEnum(type.itemTarget);

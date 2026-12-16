@@ -9,7 +9,7 @@ import com.daqem.arc.registry.ArcRegistry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
@@ -62,7 +62,7 @@ public class OrCondition extends AbstractCondition {
         }
 
         @Override
-        public OrCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public OrCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             List<ICondition> tempConditions = new ArrayList<>();
             int size = friendlyByteBuf.readVarInt();
             for (int i = 0; i < size; i++) {
@@ -77,7 +77,7 @@ public class OrCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, OrCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, OrCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeVarInt(type.conditions.size());
             type.conditions.forEach(condition ->

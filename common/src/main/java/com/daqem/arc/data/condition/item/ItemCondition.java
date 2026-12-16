@@ -10,8 +10,9 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.daqem.arc.model.target.ArcItemTarget;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -107,10 +108,10 @@ public class ItemCondition extends AbstractCondition {
         }
 
         @Override
-        public ItemCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ItemCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new ItemCondition(
                     inverted,
-                    ItemStack.STREAM_CODEC.decode(buf),
+                    KnotStreamCodecs.ITEM_STACK.decode(buf),
                     buf.readEnum(ComponentMatchType.class),
                     buf.readBoolean(),
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -120,9 +121,9 @@ public class ItemCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ItemCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, ItemCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
-            ItemStack.STREAM_CODEC.encode(buf, type.itemStack);
+            KnotStreamCodecs.ITEM_STACK.encode(buf, type.itemStack);
             buf.writeEnum(type.componentMatchType);
             buf.writeBoolean(type.checkCount);
             INumberProviderSerializer.toNetwork(type.count, buf);

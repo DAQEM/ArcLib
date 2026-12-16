@@ -1,13 +1,13 @@
 package com.daqem.arc.model;
 
 import com.daqem.arc.api.ComparisonType;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -63,7 +63,7 @@ public record ArcBlockState(Block block, List<ArcProperty> properties) {
                     }
             );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ArcBlockState> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<FriendlyByteBuf, ArcBlockState> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.registry(BuiltInRegistries.BLOCK.key()),
             ArcBlockState::block,
             ArcProperty.STREAM_CODEC.apply(ByteBufCodecs.list()),

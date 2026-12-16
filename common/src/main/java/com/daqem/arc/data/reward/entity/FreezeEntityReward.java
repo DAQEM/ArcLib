@@ -10,7 +10,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -56,7 +56,7 @@ public class FreezeEntityReward extends AbstractReward {
         }
 
         @Override
-        public FreezeEntityReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public FreezeEntityReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new FreezeEntityReward(
                     chance,
                     priority,
@@ -65,7 +65,7 @@ public class FreezeEntityReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, FreezeEntityReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, FreezeEntityReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.duration, friendlyByteBuf);
         }

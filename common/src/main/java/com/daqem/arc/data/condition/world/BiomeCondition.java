@@ -4,13 +4,14 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 
@@ -51,20 +52,20 @@ public class BiomeCondition extends AbstractCondition {
             List<ResourceLocation> biomes = new ArrayList<>();
             JsonArray biomesArray = jsonObject.getAsJsonArray("biomes");
             for (JsonElement biomeElement : biomesArray) {
-                biomes.add(ResourceLocation.parse(biomeElement.getAsString()));
+                biomes.add(new ResourceLocation(biomeElement.getAsString()));
             }
             return new BiomeCondition(inverted, biomes);
         }
 
         @Override
-        public BiomeCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
-            return new BiomeCondition(inverted, ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
+        public BiomeCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
+            return new BiomeCondition(inverted, KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, BiomeCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, BiomeCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.biomes);
+            KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.biomes);
         }
     }
 }

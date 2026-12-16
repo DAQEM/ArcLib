@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -57,12 +57,12 @@ public class TeleportPlayerReward extends AbstractReward {
         }
 
         @Override
-        public TeleportPlayerReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public TeleportPlayerReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new TeleportPlayerReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, TeleportPlayerReward type) {
+        public void toNetwork(FriendlyByteBuf buf, TeleportPlayerReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.radius, buf);
         }

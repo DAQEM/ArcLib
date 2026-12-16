@@ -6,7 +6,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 
@@ -47,12 +47,12 @@ public class ConstantNumberProvider implements INumberProvider {
         }
 
         @Override
-        public ConstantNumberProvider fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf) {
+        public ConstantNumberProvider fromNetwork(FriendlyByteBuf friendlyByteBuf) {
             return new ConstantNumberProvider(friendlyByteBuf.readDouble());
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ConstantNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ConstantNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeDouble(type.value);
         }

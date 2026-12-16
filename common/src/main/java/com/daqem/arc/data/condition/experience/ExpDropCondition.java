@@ -9,7 +9,7 @@ import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -62,7 +62,7 @@ public class ExpDropCondition extends AbstractCondition {
         }
 
         @Override
-        public ExpDropCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf buf, boolean inverted) {
+        public ExpDropCondition fromNetwork(ResourceLocation location, FriendlyByteBuf buf, boolean inverted) {
             return new ExpDropCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -71,7 +71,7 @@ public class ExpDropCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, ExpDropCondition type) {
+        public void toNetwork(FriendlyByteBuf buf, ExpDropCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.min, buf);
             INumberProviderSerializer.toNetwork(type.max, buf);

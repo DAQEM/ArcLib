@@ -9,7 +9,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcItemTarget;
 import com.daqem.arc.model.target.ArcPositionTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,7 +64,7 @@ public class DisarmEntityReward extends AbstractReward {
         }
 
         @Override
-        public DisarmEntityReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public DisarmEntityReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new DisarmEntityReward(
                     chance,
                     priority,
@@ -74,7 +74,7 @@ public class DisarmEntityReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, DisarmEntityReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, DisarmEntityReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeEnum(type.itemTarget);
             friendlyByteBuf.writeEnum(type.positionTarget);

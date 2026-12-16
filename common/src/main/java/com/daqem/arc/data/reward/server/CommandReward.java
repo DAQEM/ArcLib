@@ -10,7 +10,7 @@ import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,7 +84,7 @@ public class CommandReward extends AbstractReward {
         }
 
         @Override
-        public CommandReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public CommandReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new CommandReward(
                     chance,
                     priority,
@@ -92,7 +92,7 @@ public class CommandReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, CommandReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, CommandReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeUtf(type.command);
         }

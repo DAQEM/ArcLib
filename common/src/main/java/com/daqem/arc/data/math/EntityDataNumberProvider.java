@@ -8,7 +8,7 @@ import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.daqem.arc.registry.EntityDataRegistry;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -75,7 +75,7 @@ public class EntityDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public EntityDataNumberProvider fromNetwork(RegistryFriendlyByteBuf buf) {
+        public EntityDataNumberProvider fromNetwork(FriendlyByteBuf buf) {
             return new EntityDataNumberProvider(
                     buf.readEnum(ArcEntityTarget.class),
                     buf.readResourceLocation()
@@ -83,7 +83,7 @@ public class EntityDataNumberProvider implements INumberProvider {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EntityDataNumberProvider type) {
+        public void toNetwork(FriendlyByteBuf buf, EntityDataNumberProvider type) {
             INumberProviderSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.target);
             buf.writeResourceLocation(type.property);

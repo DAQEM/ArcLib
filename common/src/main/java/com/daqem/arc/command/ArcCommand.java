@@ -34,7 +34,7 @@ public class ArcCommand {
                                         context.getSource().sendFailure(Component.literal("No actions found"));
                                         return 1;
                                     } else {
-                                        return openActionScreen(context.getSource(), actions.getFirst());
+                                        return openActionScreen(context.getSource(), actions.get(0));
                                     }
                                 }))
                         .then(Commands.literal("holders")

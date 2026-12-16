@@ -5,15 +5,19 @@ import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,16 +44,15 @@ public class SmeltInventoryReward extends AbstractReward {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack stack = player.getInventory().getItem(i);
                 if (!stack.isEmpty()) {
-                    SingleRecipeInput singleRecipeInput = new SingleRecipeInput(stack);
-                    Optional<RecipeHolder<@NotNull SmeltingRecipe>> recipeHolderOpt = recipeManager.getRecipeFor(RecipeType.SMELTING, singleRecipeInput, level);
+                    Container container = new SimpleContainer(stack);
+                    Optional<SmeltingRecipe> recipe = recipeManager.getRecipeFor(RecipeType.SMELTING, container, level);
 
-                    if (recipeHolderOpt.isPresent()) {
-                        if (!recipes.isEmpty() && !recipes.contains(recipeHolderOpt.get().id())) {
+                    if (recipe.isPresent()) {
+                        if (!recipes.isEmpty() && !recipes.contains(recipe.get().getId())) {
                             continue;
                         }
 
-                        Recipe<@NotNull SingleRecipeInput> recipe = recipeHolderOpt.get().value();
-                        ItemStack result = recipe.assemble(singleRecipeInput, level.registryAccess());
+                        ItemStack result = recipe.get().assemble(container, level.registryAccess());
 
                         if (!result.isEmpty()) {
                             ItemStack smeltedStack = result.copy();
@@ -92,18 +95,18 @@ public class SmeltInventoryReward extends AbstractReward {
         }
 
         @Override
-        public SmeltInventoryReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public SmeltInventoryReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new SmeltInventoryReward(
                     chance,
                     priority,
-                    ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf)
+                    KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).decode(friendlyByteBuf)
             );
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, SmeltInventoryReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, SmeltInventoryReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
+            KnotStreamCodecs.RESOURCE_LOCATION.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
         }
     }
 }

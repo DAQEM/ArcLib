@@ -1,24 +1,25 @@
 package com.daqem.arc.model;
 
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.Holder;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-public record ArcEnchantment(Holder<Enchantment> enchantment, int level) {
+public record ArcEnchantment(Enchantment enchantment, int level) {
 
     public static final Codec<ArcEnchantment> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    Enchantment.CODEC.fieldOf("id").forGetter(ArcEnchantment::enchantment),
+                    BuiltInRegistries.ENCHANTMENT.byNameCodec().fieldOf("id").forGetter(ArcEnchantment::enchantment),
                     Codec.intRange(1, 255).fieldOf("level").forGetter(ArcEnchantment::level)
             ).apply(instance, ArcEnchantment::new)
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ArcEnchantment> STREAM_CODEC = StreamCodec.composite(
-            Enchantment.STREAM_CODEC,
+    public static final StreamCodec<FriendlyByteBuf, ArcEnchantment> STREAM_CODEC = StreamCodec.composite(
+            KnotStreamCodecs.ENCHANTMENT,
             ArcEnchantment::enchantment,
             ByteBufCodecs.INT,
             ArcEnchantment::level,

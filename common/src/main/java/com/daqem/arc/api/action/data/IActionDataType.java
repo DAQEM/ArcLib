@@ -1,7 +1,7 @@
 package com.daqem.arc.api.action.data;
 
 import com.daqem.arc.Arc;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +34,7 @@ public interface IActionDataType<T> {
     IActionDataType<Double> DISTANCE_IN_CM = register(Arc.API.getId("distance_in_cm"));
     IActionDataType<ItemStack> ITEM_STACK = register(Arc.API.getId("item_stack"));
     IActionDataType<Item> ITEM = register(Arc.API.getId("item"));
-    IActionDataType<AdvancementHolder> ADVANCEMENT = register(Arc.API.getId("advancement"));
+    IActionDataType<Advancement> ADVANCEMENT = register(Arc.API.getId("advancement"));
     IActionDataType<MobEffectInstance> MOB_EFFECT_INSTANCE = register(Arc.API.getId("mob_effect_instance"));
     IActionDataType<Recipe<?>> RECIPE = register(Arc.API.getId("recipe"));
     IActionDataType<InteractionHand> HAND = register(Arc.API.getId("hand"));

@@ -9,7 +9,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.InteractionHand;
@@ -79,7 +79,7 @@ public class RepairHeldItemReward extends AbstractReward {
         }
 
         @Override
-        public RepairHeldItemReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public RepairHeldItemReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new RepairHeldItemReward(
                     chance, priority,
                     INumberProviderSerializer.fromNetworkStatic(buf),
@@ -89,7 +89,7 @@ public class RepairHeldItemReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, RepairHeldItemReward type) {
+        public void toNetwork(FriendlyByteBuf buf, RepairHeldItemReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.amount, buf);
             buf.writeBoolean(type.isPercentage);

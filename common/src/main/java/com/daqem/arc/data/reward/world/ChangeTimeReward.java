@@ -10,7 +10,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
@@ -73,7 +73,7 @@ public class ChangeTimeReward extends AbstractReward {
         }
 
         @Override
-        public ChangeTimeReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public ChangeTimeReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new ChangeTimeReward(
                     chance,
                     priority,
@@ -83,7 +83,7 @@ public class ChangeTimeReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ChangeTimeReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ChangeTimeReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.time, friendlyByteBuf);
             friendlyByteBuf.writeBoolean(type.addTime);

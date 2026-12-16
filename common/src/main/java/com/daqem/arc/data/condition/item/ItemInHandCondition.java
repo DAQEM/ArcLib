@@ -5,8 +5,9 @@ import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
+import com.daqem.knot.api.codec.KnotStreamCodecs;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
@@ -73,8 +74,8 @@ public class ItemInHandCondition extends AbstractCondition {
         }
 
         @Override
-        public ItemInHandCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
-            ItemStack itemStack = ItemStack.STREAM_CODEC.decode(friendlyByteBuf);
+        public ItemInHandCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
+            ItemStack itemStack = KnotStreamCodecs.ITEM_STACK.decode(friendlyByteBuf);
             InteractionHand hand = friendlyByteBuf.readBoolean() ? friendlyByteBuf.readEnum(InteractionHand.class) : null;
             return new ItemInHandCondition(
                     inverted,
@@ -84,9 +85,9 @@ public class ItemInHandCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, ItemInHandCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ItemInHandCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            ItemStack.STREAM_CODEC.encode(friendlyByteBuf, type.itemStack);
+            KnotStreamCodecs.ITEM_STACK.encode(friendlyByteBuf, type.itemStack);
             friendlyByteBuf.writeBoolean(type.hand != null);
             if (type.hand != null) {
                 friendlyByteBuf.writeEnum(type.hand);

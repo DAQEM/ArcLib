@@ -6,7 +6,7 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.player.Player;
@@ -28,9 +28,9 @@ public class CleanseEffectsReward extends AbstractReward {
     public ActionResult apply(ActionData actionData) {
         Player player = actionData.getPlayer().arc$getPlayer();
         player.getActiveEffects().stream()
-                .filter(effect -> (removePositive && effect.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL)
-                        || (removeNegative && effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
-                        || (removeNeutral && effect.getEffect().value().getCategory() == MobEffectCategory.NEUTRAL))
+                .filter(effect -> (removePositive && effect.getEffect().getCategory() == MobEffectCategory.BENEFICIAL)
+                        || (removeNegative && effect.getEffect().getCategory() == MobEffectCategory.HARMFUL)
+                        || (removeNeutral && effect.getEffect().getCategory() == MobEffectCategory.NEUTRAL))
                 .toList() // Removing an effect changes the collection that is streamed
                 .forEach(effect -> player.removeEffect(effect.getEffect()));
         return new ActionResult();
@@ -55,7 +55,7 @@ public class CleanseEffectsReward extends AbstractReward {
         }
 
         @Override
-        public CleanseEffectsReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public CleanseEffectsReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new CleanseEffectsReward(
                     chance,
                     priority,
@@ -66,7 +66,7 @@ public class CleanseEffectsReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, CleanseEffectsReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, CleanseEffectsReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeBoolean(type.removePositive);
             friendlyByteBuf.writeBoolean(type.removeNegative);

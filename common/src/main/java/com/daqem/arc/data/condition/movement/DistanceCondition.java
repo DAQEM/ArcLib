@@ -10,7 +10,7 @@ import com.daqem.arc.api.player.ArcServerPlayer;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -75,7 +75,7 @@ public class DistanceCondition extends AbstractCondition {
         }
 
         @Override
-        public DistanceCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public DistanceCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new DistanceCondition(
                     inverted,
                     INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf)
@@ -83,7 +83,7 @@ public class DistanceCondition extends AbstractCondition {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, DistanceCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, DistanceCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             INumberProviderSerializer.toNetwork(type.distanceInBlocks, friendlyByteBuf);
         }

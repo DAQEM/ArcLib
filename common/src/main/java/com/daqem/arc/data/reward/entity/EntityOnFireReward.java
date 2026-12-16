@@ -10,7 +10,7 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
@@ -53,12 +53,12 @@ public class EntityOnFireReward extends AbstractReward {
         }
 
         @Override
-        public EntityOnFireReward fromNetwork(RegistryFriendlyByteBuf buf, double chance, int priority) {
+        public EntityOnFireReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
             return new EntityOnFireReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf buf, EntityOnFireReward type) {
+        public void toNetwork(FriendlyByteBuf buf, EntityOnFireReward type) {
             IRewardSerializer.super.toNetwork(buf, type);
             INumberProviderSerializer.toNetwork(type.fireTicks, buf);
         }

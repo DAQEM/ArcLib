@@ -8,7 +8,8 @@
     {
       "type": "arc:items",
       "items": [
-        "#c:gems"
+        "#c:gems",
+        "#forge:gems"
       ]
     }
   ],

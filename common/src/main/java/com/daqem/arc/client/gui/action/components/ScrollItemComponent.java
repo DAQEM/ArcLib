@@ -45,7 +45,8 @@ public class ScrollItemComponent extends SpriteComponent {
     @Override
     public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
-        if (getRectangle().containsPoint(mouseX, mouseY)) {
+        ScreenRectangle rectangle = getRectangle();
+        if (mouseX >= rectangle.left() && mouseX < rectangle.right() && mouseY >= rectangle.top() && mouseY < rectangle.bottom()) {
             Screen screen = Minecraft.getInstance().screen;
             if (screen != null) {
                 screen.setTooltipForNextRenderPass(Language.getInstance().getVisualOrder(List.of(description)));

@@ -7,9 +7,8 @@ import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcPositionTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
@@ -64,7 +63,7 @@ public class StrikeLightningReward extends AbstractReward {
         }
 
         @Override
-        public StrikeLightningReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
+        public StrikeLightningReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
             return new StrikeLightningReward(
                     chance,
                     priority,
@@ -74,7 +73,7 @@ public class StrikeLightningReward extends AbstractReward {
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, StrikeLightningReward type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, StrikeLightningReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeEnum(type.positionTarget);
             friendlyByteBuf.writeBoolean(type.visualOnly);

@@ -1,6 +1,5 @@
 package com.daqem.arc.data.serializer;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -38,7 +37,7 @@ public class ElementConverter<T> {
     }
 
     public T convertToElement(String element) {
-        T type = registry.getHolder(ResourceLocation.parse(element)).map(Holder.Reference::value).orElse(null);
+        T type = registry.getOptional(new ResourceLocation(element)).orElse(null);
 
         if (type instanceof Block && element.equals("minecraft:air")) {
             return type;
@@ -62,15 +61,15 @@ public class ElementConverter<T> {
     }
 
     private Function<String, T> convertToElement() {
-        return elementLoc -> registry.getHolder(
-                ResourceLocation.parse(elementLoc)).map(Holder.Reference::value).orElseThrow(
+        return elementLoc -> registry.getOptional(
+                new ResourceLocation(elementLoc)).orElseThrow(
                 () -> new IllegalArgumentException(elementLoc + " could not be found in registry " + registry.key().location()));
     }
 
     private Function<String, TagKey<T>> replaceHashAndConvertToTag() {
         return elementLoc -> TagKey.create(
                 registry.key(),
-                ResourceLocation.parse(
+                new ResourceLocation(
                         elementLoc.replace("#", "")));
     }
 }

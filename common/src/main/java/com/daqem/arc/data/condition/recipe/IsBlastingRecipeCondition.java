@@ -6,7 +6,7 @@ import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
@@ -44,12 +44,12 @@ public class IsBlastingRecipeCondition extends IsRecipeCondition {
         }
 
         @Override
-        public IsBlastingRecipeCondition fromNetwork(ResourceLocation location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public IsBlastingRecipeCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new IsBlastingRecipeCondition(inverted);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, IsBlastingRecipeCondition type) {
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, IsBlastingRecipeCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
         }
     }

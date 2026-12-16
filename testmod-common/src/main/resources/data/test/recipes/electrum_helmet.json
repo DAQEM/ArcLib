@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:diamond_helmet" },
+    { "item": "minecraft:heart_of_the_sea" }
+  ],
+  "result": {
+    "item": "minecraft:diamond_helmet",
+    "nbt": {
+      "CustomModelData": 1
+    }
+  }
+}
