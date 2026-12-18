@@ -1,13 +1,14 @@
 package com.daqem.arc.data.condition;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
 import com.daqem.arc.registry.ArcRegistry;
-import com.google.gson.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -26,12 +27,16 @@ public class OrCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        return conditions.stream().anyMatch(condition -> condition.isMet(actionData));
+        return conditions.stream().anyMatch(condition -> condition.isMet(actionData) != condition.isInverted());
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.OR;
+        return IConditionType.OR;
+    }
+
+    public List<ICondition> getConditions() {
+        return conditions;
     }
 
     public static class Serializer implements IConditionSerializer<OrCondition> {
@@ -43,7 +48,7 @@ public class OrCondition extends AbstractCondition {
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "conditions");
             jsonArray.forEach(jsonElement -> {
                 JsonObject conditionObject = jsonElement.getAsJsonObject();
-                ResourceLocation type = getResourceLocation(conditionObject, "type");
+                ResourceLocation type = getIdentifier(conditionObject, "type");
                 IConditionSerializer<ICondition> conditionSerializer = (IConditionSerializer<ICondition>) ArcRegistry.CONDITION
                         .getOptional(type)
                         .map(IConditionType::getSerializer)
@@ -76,7 +81,7 @@ public class OrCondition extends AbstractCondition {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeVarInt(type.conditions.size());
             type.conditions.forEach(condition ->
-                    IConditionSerializer.toNetwork(condition, friendlyByteBuf, condition.getType().getLocation()));
+                    IConditionSerializer.toNetwork(condition, friendlyByteBuf, condition.getType().getIdentifier()));
         }
     }
 }

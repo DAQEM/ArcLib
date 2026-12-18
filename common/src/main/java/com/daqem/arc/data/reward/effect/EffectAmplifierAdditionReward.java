@@ -1,77 +1,70 @@
 package com.daqem.arc.data.reward.effect;
 
-import com.daqem.arc.api.action.data.ActionData;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.math.INumberProvider;
+import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
-import com.daqem.arc.api.reward.type.RewardType;
-import com.google.gson.*;
-import com.mojang.authlib.GameProfile;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.math.ConstantNumberProvider;
+import com.daqem.arc.mixin.MobEffectInstanceAccessor;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 
-import java.util.Objects;
-import java.util.UUID;
-
 public class EffectAmplifierAdditionReward extends AbstractReward {
 
-    private final int addition;
+    private final INumberProvider addition;
 
-    public EffectAmplifierAdditionReward(double chance, int priority, int addition) {
+    public EffectAmplifierAdditionReward(double chance, int priority, INumberProvider addition) {
         super(chance, priority);
         this.addition = addition;
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(addition);
+        return getDescription(addition.getDescription());
     }
 
     @Override
     public ActionResult apply(ActionData actionData) {
-        MobEffectInstance effect = actionData.getData(ActionDataType.MOB_EFFECT_INSTANCE);
+        MobEffectInstance effect = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         if (effect != null) {
-            if (actionData.getPlayer().arc$getPlayer() instanceof ServerPlayer player){
-                MobEffectInstance newEffect = new MobEffectInstance(effect.getEffect(), effect.getDuration(), Mth.floor(effect.getAmplifier() + addition), effect.isAmbient(), effect.isVisible());
-                player.addEffect(newEffect, new ServerPlayer(Objects.requireNonNull(player.getServer()), player.serverLevel(), new GameProfile(UUID.randomUUID(), "a")));
-            }
+            int resolvedAddition = (int) Math.round(addition.resolve(actionData));
+            var newAmplifier = Mth.clamp(effect.getAmplifier() + resolvedAddition, 0, 255);
+            ((MobEffectInstanceAccessor) effect).arc$setAmplifier(newAmplifier);
         }
         return new ActionResult();
     }
 
+    public INumberProvider getAddition() {
+        return addition;
+    }
+
     @Override
     public IRewardType<?> getType() {
-        return RewardType.EFFECT_AMPLIFIER_ADDITION;
+        return IRewardType.EFFECT_AMPLIFIER_ADDITION;
     }
 
     public static class Serializer implements IRewardSerializer<EffectAmplifierAdditionReward> {
-
         @Override
         public EffectAmplifierAdditionReward fromJson(JsonObject jsonObject, double chance, int priority) {
-            return new EffectAmplifierAdditionReward(
-                    chance,
-                    priority,
-                    GsonHelper.getAsInt(jsonObject, "addition"));
+            return new EffectAmplifierAdditionReward(chance, priority, getNumberProvider(jsonObject, "addition", new ConstantNumberProvider(0)));
         }
 
         @Override
-        public EffectAmplifierAdditionReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
-            return new EffectAmplifierAdditionReward(
-                    chance,
-                    priority,
-                    friendlyByteBuf.readInt());
+        public EffectAmplifierAdditionReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
+            return new EffectAmplifierAdditionReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf friendlyByteBuf, EffectAmplifierAdditionReward type) {
-            IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeInt(type.addition);
+        public void toNetwork(FriendlyByteBuf buf, EffectAmplifierAdditionReward type) {
+            IRewardSerializer.super.toNetwork(buf, type);
+            INumberProviderSerializer.toNetwork(type.addition, buf);
         }
     }
 }

@@ -3,24 +3,21 @@
   "minVersion": "0.8",
   "package": "com.daqem.arc.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
   "client": [
-    "client.MixinLocalPlayer"
+    "ClientLanguageMixin",
+    "MixinLocalPlayer"
   ],
   "mixins": [
-    "MixinAbstractFurnaceBlockEntity",
-    "MixinAnimal",
-    "MixinAnvilMenu",
-    "MixinAxeItem",
-    "MixinBlockStateBase",
-    "MixinBrewingStandBlockEntity",
-    "MixinFishingHook",
-    "MixinFishingRodHookedTrigger",
-    "MixinItemStack",
-    "MixinLivingEntity",
-    "MixinProjectile",
+    "EntityAccessor",
+    "MixinAbstractArrow",
+    "MixinAbstractCookingRecipe",
+    "MixinIngredient",
+    "MixinReloadableServerResources",
+    "MixinServerGamePacketListenerImpl",
     "MixinServerPlayer",
-    "PlayerListMixin",
-    "common.MixinPlayer"
+    "MobEffectInstanceAccessor",
+    "PlayerListMixin"
   ],
   "injectors": {
     "defaultRequire": 1

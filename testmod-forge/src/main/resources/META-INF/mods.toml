@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "arc_test"
+version = "1.0.0"
+displayName = "Arc Test"
+authors = "DAQEM"
+description = '''
+A test mod for the Arc library.
+'''
+
+[[dependencies.arc_test]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.arc_test]]
+modId = "arc"
+mandatory = true
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

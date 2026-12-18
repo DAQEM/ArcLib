@@ -1,12 +1,11 @@
 package com.daqem.arc.data.condition.entity;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
-import com.google.gson.*;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -30,13 +29,17 @@ public class EntityTypeCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        Entity entity = actionData.getData(ActionDataType.ENTITY);
+        Entity entity = actionData.getData(IActionDataType.ENTITY);
         return entity != null && entity.getType() == entityType;
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.ENTITY_TYPE;
+        return IConditionType.ENTITY_TYPE;
+    }
+
+    public EntityType<?> getEntityType() {
+        return entityType;
     }
 
     public static class Serializer implements IConditionSerializer<EntityTypeCondition> {
@@ -52,13 +55,13 @@ public class EntityTypeCondition extends AbstractCondition {
         public EntityTypeCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new EntityTypeCondition(
                     inverted,
-                    friendlyByteBuf.readById(BuiltInRegistries.ENTITY_TYPE));
+                    BuiltInRegistries.ENTITY_TYPE.byId(friendlyByteBuf.readVarInt()));
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, EntityTypeCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeId(BuiltInRegistries.ENTITY_TYPE, type.entityType);
+            friendlyByteBuf.writeVarInt(BuiltInRegistries.ENTITY_TYPE.getId(type.entityType));
         }
     }
 }

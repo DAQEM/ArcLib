@@ -1,7 +1,6 @@
 package com.daqem.arc.api.condition;
 
 import com.daqem.arc.Arc;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
@@ -25,12 +24,18 @@ public abstract class AbstractCondition implements ICondition {
 
     @Override
     public Component getName() {
-        return Arc.translatable("condition." + this.getType().getLocation().getPath());
+        if (inverted) {
+            return Arc.API.translatable("condition." + this.getType().getIdentifier().getPath() + ".inverted");
+        }
+        return Arc.API.translatable("condition." + this.getType().getIdentifier().getPath());
     }
 
     @Override
     public Component getDescription(Object... args) {
-        return Arc.translatable("condition.description." + this.getType().getLocation().getPath(), args);
+        if (inverted) {
+            return Arc.API.translatable("condition.description." + this.getType().getIdentifier().getPath() + ".inverted", args);
+        }
+        return Arc.API.translatable("condition.description." + this.getType().getIdentifier().getPath(), args);
     }
 
     @Override

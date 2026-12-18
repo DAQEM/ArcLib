@@ -1,76 +1,85 @@
 package com.daqem.arc.data.reward.experience;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.math.INumberProvider;
+import com.daqem.arc.api.math.INumberProviderSerializer;
+import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
-import com.daqem.arc.api.reward.type.RewardType;
-import com.google.gson.*;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.math.ConstantNumberProvider;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
 
 public class ExpReward extends AbstractReward {
 
-    private final int min;
-    private final int max;
+    private final INumberProvider min;
+    private final INumberProvider max;
 
-    public ExpReward(double chance, int priority, int min, int max) {
+    public ExpReward(double chance, int priority, INumberProvider min, INumberProvider max) {
         super(chance, priority);
         this.min = min;
         this.max = max;
-
-        if (min > max) {
-            throw new IllegalArgumentException("min cannot be greater than max for ExpActionReward.");
-        }
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(min, max);
+        return getDescription(min.getDescription(), max.getDescription());
     }
 
     @Override
     public IRewardType<?> getType() {
-        return RewardType.EXP;
+        return IRewardType.EXP;
     }
 
     @Override
     public ActionResult apply(ActionData actionData) {
         ArcPlayer player = actionData.getPlayer();
-        int exp = ((ServerPlayer) player).getRandom().nextInt(min, max + 1);
+        int resolvedMin = (int) Math.round(min.resolve(actionData));
+        int resolvedMax = (int) Math.round(max.resolve(actionData));
+
+        if (resolvedMin > resolvedMax) {
+            int temp = resolvedMin;
+            resolvedMin = resolvedMax;
+            resolvedMax = temp;
+        }
+
+        int exp = ((ServerPlayer) player).getRandom().nextInt(resolvedMin, resolvedMax + 1);
         ((ServerPlayer) player).giveExperiencePoints(exp);
         return new ActionResult();
     }
 
-    public static class Serializer implements IRewardSerializer<ExpReward> {
+    public INumberProvider getMin() {
+        return min;
+    }
 
+    public INumberProvider getMax() {
+        return max;
+    }
+
+    public static class Serializer implements IRewardSerializer<ExpReward> {
         @Override
         public ExpReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new ExpReward(
-                    chance,
-                    priority,
-                    GsonHelper.getAsInt(jsonObject, "min"),
-                    GsonHelper.getAsInt(jsonObject, "max"));
+                    chance, priority,
+                    getNumberProvider(jsonObject, "min", new ConstantNumberProvider(0)),
+                    getNumberProvider(jsonObject, "max", new ConstantNumberProvider(0))
+            );
         }
 
         @Override
-        public ExpReward fromNetwork(FriendlyByteBuf friendlyByteBuf, double chance, int priority) {
-            return new ExpReward(
-                    chance,
-                    priority,
-                    friendlyByteBuf.readInt(),
-                    friendlyByteBuf.readInt());
+        public ExpReward fromNetwork(FriendlyByteBuf buf, double chance, int priority) {
+            return new ExpReward(chance, priority, INumberProviderSerializer.fromNetworkStatic(buf), INumberProviderSerializer.fromNetworkStatic(buf));
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf friendlyByteBuf, ExpReward type) {
-            IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeInt(type.min);
-            friendlyByteBuf.writeInt(type.max);
+        public void toNetwork(FriendlyByteBuf buf, ExpReward type) {
+            IRewardSerializer.super.toNetwork(buf, type);
+            INumberProviderSerializer.toNetwork(type.min, buf);
+            INumberProviderSerializer.toNetwork(type.max, buf);
         }
     }
 }
