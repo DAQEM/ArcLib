@@ -1,37 +1,61 @@
 package com.daqem.arc.client.gui.action.components;
 
-import com.daqem.uilib.client.gui.component.ButtonComponent;
-import com.daqem.uilib.client.gui.text.TruncatedText;
-import com.daqem.uilib.client.gui.texture.Textures;
-import net.minecraft.ChatFormatting;
+import com.daqem.arc.Arc;
+import com.daqem.uilib.gui.component.sprite.SpriteComponent;
+import com.daqem.uilib.gui.component.text.TruncatedTextComponent;
+import com.daqem.uilib.gui.component.text.multiline.MultiLineTextComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
-public class ScrollItemComponent extends ButtonComponent {
+import java.util.List;
+
+public class ScrollItemComponent extends SpriteComponent {
 
     private static final int PADDING = 4;
     private static final int TEXT_SPACING = 2;
-    private final static Font FONT = Minecraft.getInstance().font;
-    private final static int HEIGHT = (FONT.lineHeight + PADDING) * 2 + TEXT_SPACING;
-    private final static int WIDTH = 144;
+    private final static int WIDTH = 152;
 
-    private final TruncatedText name;
-    private final TruncatedText description;
+    private final Component description;
 
     public ScrollItemComponent(Component name, Component description) {
-        super(Textures.SCROLL_BAR_BACKGROUND, 0, 0, WIDTH, HEIGHT);
-        this.name = new TruncatedText(FONT, name, PADDING, PADDING, WIDTH - (PADDING * 2), FONT.lineHeight);
-        this.description = new TruncatedText(FONT, description, PADDING, PADDING + FONT.lineHeight + TEXT_SPACING, WIDTH - (PADDING * 2), FONT.lineHeight);
+        super(0, 0, WIDTH, 0, Arc.API.getId("item_background"));
+        this.description = description;
+        int lineHeight = Minecraft.getInstance().font.lineHeight;
 
-        this.description.setTextColor(ChatFormatting.DARK_GRAY);
+        TruncatedTextComponent nameText = new TruncatedTextComponent(PADDING, PADDING, WIDTH - (PADDING * 2), name);
+        MultiLineTextComponent descriptionText = new MultiLineTextComponent(PADDING, PADDING + lineHeight + TEXT_SPACING, WIDTH - (PADDING * 2), description, 0xFF555555);
+
+        this.addComponent(nameText);
+        this.addComponent(descriptionText);
+
+        this.setHeight(
+                PADDING + // Top padding
+                lineHeight + // Name height
+                TEXT_SPACING + // Spacing between name and description
+                descriptionText.getLines().size() * lineHeight + // Description height
+                PADDING // Bottom padding
+        );
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-        super.render(guiGraphics, mouseX, mouseY, delta);
-        name.renderBase(guiGraphics, mouseX, mouseY, delta);
-        description.renderBase(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick, parentWidth, parentHeight);
+        ScreenRectangle rectangle = getRectangle();
+        if (mouseX >= rectangle.left() && mouseX < rectangle.right() && mouseY >= rectangle.top() && mouseY < rectangle.bottom()) {
+            Screen screen = Minecraft.getInstance().screen;
+            if (screen != null) {
+                screen.setTooltipForNextRenderPass(Language.getInstance().getVisualOrder(List.of(description)));
+            }
+        }
+    }
+
+    @Override
+    public @NotNull ScreenRectangle getRectangle() {
+        return new ScreenRectangle(this.getTotalX(), this.getTotalY(), this.getWidth(), this.getHeight());
     }
 }

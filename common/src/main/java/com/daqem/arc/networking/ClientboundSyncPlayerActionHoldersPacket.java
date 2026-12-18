@@ -1,53 +1,31 @@
 package com.daqem.arc.networking;
 
-import com.daqem.arc.api.action.holder.ActionHolderManager;
+import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.holder.IActionHolder;
-import com.daqem.arc.api.player.ArcClientPlayer;
-import dev.architectury.networking.NetworkManager;
-import dev.architectury.networking.simple.BaseS2CMessage;
-import dev.architectury.networking.simple.MessageType;
-import net.minecraft.client.Minecraft;
+import com.daqem.arc.api.action.holder.IActionHolderSerializer;
+import com.daqem.arc.data.ActionHolderManager;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.daqem.knot.api.codec.StreamCodec;
+import com.daqem.knot.networking.CustomPacketPayload;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClientboundSyncPlayerActionHoldersPacket extends BaseS2CMessage {
+public record ClientboundSyncPlayerActionHoldersPacket(List<IActionHolder> actionHolders) implements CustomPacketPayload {
 
-    private final List<IActionHolder> actionHolders;
+    public static final Type<@NotNull ClientboundSyncPlayerActionHoldersPacket> TYPE = new Type<>(Arc.API.getId("clientbound_sync_player_action_holders_packet"));
 
-    public ClientboundSyncPlayerActionHoldersPacket(List<IActionHolder> actionHolders) {
-        this.actionHolders = actionHolders;
-    }
-
-    public ClientboundSyncPlayerActionHoldersPacket(FriendlyByteBuf friendlyByteBuf) {
-        List<ResourceLocation> actionHolderLocations = new ArrayList<>();
-        int size = friendlyByteBuf.readInt();
-        for (int i = 0; i < size; i++) {
-            actionHolderLocations.add(friendlyByteBuf.readResourceLocation());
-        }
-        this.actionHolders = ActionHolderManager.getInstance().getActionHolders(actionHolderLocations);
-    }
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSyncPlayerActionHoldersPacket> STREAM_CODEC = StreamCodec.composite(
+            IActionHolderSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            ClientboundSyncPlayerActionHoldersPacket::actionHolders,
+            ClientboundSyncPlayerActionHoldersPacket::new
+    );
 
     @Override
-    public MessageType getType() {
-        return ArcNetworking.CLIENTBOUND_SYNC_PLAYER_ACTION_HOLDERS;
-    }
-
-    @Override
-    public void write(FriendlyByteBuf buf) {
-        buf.writeInt(actionHolders.size());
-        for (IActionHolder actionHolder : actionHolders) {
-            buf.writeResourceLocation(actionHolder.getLocation());
-        }
-    }
-
-    @Override
-    public void handle(NetworkManager.PacketContext context) {
-        if (Minecraft.getInstance().player instanceof ArcClientPlayer arcClientPlayer) {
-            arcClientPlayer.arc$clearActionHolders();
-            arcClientPlayer.arc$addActionHolders(actionHolders);
-        }
+    public @NotNull Type<? extends @NotNull CustomPacketPayload> type() {
+        return TYPE;
     }
 }

@@ -1,0 +1,56 @@
+package com.daqem.arc.data.condition.block;
+
+import com.daqem.arc.api.action.data.IActionDataType;
+import com.daqem.arc.api.condition.AbstractCondition;
+import com.daqem.arc.api.condition.ICondition;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.player.BlockPosCache;
+import com.google.gson.JsonObject;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+
+public class NotInBlockPosCacheCondition  extends AbstractCondition {
+
+    public NotInBlockPosCacheCondition(boolean inverted) {
+        super(inverted);
+    }
+
+    @Override
+    public boolean isMet(ActionData actionData) {
+        if (actionData.getPlayer() instanceof ArcServerPlayer serverPlayer) {
+            BlockPos blockPos = actionData.getData(IActionDataType.BLOCK_POSITION);
+            if (blockPos != null) {
+                BlockPosCache blockPosCache = serverPlayer.arc$getBlockPosCache();
+                return !blockPosCache.contains(blockPos);
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public IConditionType<? extends ICondition> getType() {
+        return IConditionType.NOT_IN_BLOCK_POS_CACHE;
+    }
+
+    public static class Serializer implements IConditionSerializer<NotInBlockPosCacheCondition> {
+
+        @Override
+        public NotInBlockPosCacheCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
+            return new NotInBlockPosCacheCondition(inverted);
+        }
+
+        @Override
+        public NotInBlockPosCacheCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
+            return new NotInBlockPosCacheCondition(inverted);
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, NotInBlockPosCacheCondition type) {
+            IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
+        }
+    }
+}

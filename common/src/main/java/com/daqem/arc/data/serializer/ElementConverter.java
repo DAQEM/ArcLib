@@ -37,7 +37,7 @@ public class ElementConverter<T> {
     }
 
     public T convertToElement(String element) {
-        T type = registry.get(new ResourceLocation(element));
+        T type = registry.getOptional(new ResourceLocation(element)).orElse(null);
 
         if (type instanceof Block && element.equals("minecraft:air")) {
             return type;
@@ -52,9 +52,8 @@ public class ElementConverter<T> {
             return type;
         }
 
-        // If not found in the registry, it will return the default value for the type.
         // This checks if the element is actually in the registry.
-        else if (type == registry.get(new ResourceLocation("x"))) {
+        else if (type == null) {
             throw new IllegalArgumentException(element + " could not be found in registry " + registry.key().location());
         }
 
@@ -62,8 +61,9 @@ public class ElementConverter<T> {
     }
 
     private Function<String, T> convertToElement() {
-        return elementLoc -> registry.get(
-                new ResourceLocation(elementLoc));
+        return elementLoc -> registry.getOptional(
+                new ResourceLocation(elementLoc)).orElseThrow(
+                () -> new IllegalArgumentException(elementLoc + " could not be found in registry " + registry.key().location()));
     }
 
     private Function<String, TagKey<T>> replaceHashAndConvertToTag() {

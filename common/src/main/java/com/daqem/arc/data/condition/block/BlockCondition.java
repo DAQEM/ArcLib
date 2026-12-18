@@ -1,13 +1,12 @@
 package com.daqem.arc.data.condition.block;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
-import com.google.gson.*;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.model.ArcBlockState;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,27 +15,35 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockCondition extends AbstractCondition {
 
-    private final Block block;
+    private final ArcBlockState blockState;
 
-    public BlockCondition(boolean inverted, Block block) {
+    public BlockCondition(boolean inverted, ArcBlockState blockState) {
         super(inverted);
-        this.block = block;
+        this.blockState = blockState;
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(block.getName());
+        return getDescription(blockState.block().getName());
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
-        BlockState blockState = actionData.getData(ActionDataType.BLOCK_STATE);
-        return blockState != null && blockState.getBlock() == this.block;
+        BlockState blockState = actionData.getData(IActionDataType.BLOCK_STATE);
+        return blockState != null && this.blockState.matches(blockState);
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.BLOCK;
+        return IConditionType.BLOCK;
+    }
+
+    public ArcBlockState getBlockState() {
+        return blockState;
+    }
+
+    public Block getBlock() {
+        return blockState.block();
     }
 
     public static class Serializer implements IConditionSerializer<BlockCondition> {
@@ -45,20 +52,22 @@ public class BlockCondition extends AbstractCondition {
         public BlockCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new BlockCondition(
                     inverted,
-                    getBlock(jsonObject, "block"));
+                    getBlockState(jsonObject, "block")
+            );
         }
 
         @Override
         public BlockCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new BlockCondition(
                     inverted,
-                    friendlyByteBuf.readById(BuiltInRegistries.BLOCK));
+                    ArcBlockState.STREAM_CODEC.decode(friendlyByteBuf)
+            );
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, BlockCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeId(BuiltInRegistries.BLOCK, type.block);
+            ArcBlockState.STREAM_CODEC.encode(friendlyByteBuf, type.blockState);
         }
     }
 }

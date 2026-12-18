@@ -1,12 +1,11 @@
 package com.daqem.arc.data.condition.effect;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
-import com.google.gson.*;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,13 +28,17 @@ public class EffectCategoryCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        MobEffectInstance effectInstance = actionData.getData(ActionDataType.MOB_EFFECT_INSTANCE);
+        MobEffectInstance effectInstance = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         return effectInstance != null && effectInstance.getEffect().getCategory() == this.effectCategory;
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.EFFECT_CATEGORY;
+        return IConditionType.EFFECT_CATEGORY;
+    }
+
+    public MobEffectCategory getEffectCategory() {
+        return effectCategory;
     }
 
     public static class Serializer implements IConditionSerializer<EffectCategoryCondition> {
