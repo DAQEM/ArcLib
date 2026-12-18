@@ -12,9 +12,9 @@ launcher:
   loader_extra_mods:
     fabric:
       - "net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1"
-      - "com.daqem.knot:knot-fabric:2.0.0-PR2"
-      - "com.daqem.uilib:uilib-fabric:2.0.0-PR1"
-      - "com.daqem.yamlconfig:yamlconfig-fabric:2.0.0-PR1"
+      - "com.daqem.knot:knot-fabric:2.0.0"
+      - "com.daqem.uilib:uilib-fabric:2.0.0"
+      - "com.daqem.yamlconfig:yamlconfig-fabric:2.0.0"
       - "maven.modrinth:fallingtree:SLGqTNx5"
       - "maven.modrinth:rightclickharvest:XSbvzWsZ"
       # Only needed by RightClickHarvest
