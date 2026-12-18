@@ -1,11 +1,10 @@
 package com.daqem.arc.data.condition.entity;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -30,13 +29,17 @@ public class EntityInBlockCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        Entity entity = actionData.getData(ActionDataType.ENTITY);
+        Entity entity = actionData.getData(IActionDataType.ENTITY);
         return entity != null && entity.level().getBlockState(entity.blockPosition()).is(block);
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.ENTITY_IN_BLOCK;
+        return IConditionType.ENTITY_IN_BLOCK;
+    }
+
+    public Block getBlock() {
+        return block;
     }
 
     public static class Serializer implements IConditionSerializer<EntityInBlockCondition> {
@@ -52,13 +55,13 @@ public class EntityInBlockCondition extends AbstractCondition {
         public EntityInBlockCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new EntityInBlockCondition(
                     inverted,
-                    friendlyByteBuf.readById(BuiltInRegistries.BLOCK));
+                    BuiltInRegistries.BLOCK.byId(friendlyByteBuf.readVarInt()));
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, EntityInBlockCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeId(BuiltInRegistries.BLOCK, type.block);
+            friendlyByteBuf.writeVarInt(BuiltInRegistries.BLOCK.getId(type.block));
         }
     }
 }

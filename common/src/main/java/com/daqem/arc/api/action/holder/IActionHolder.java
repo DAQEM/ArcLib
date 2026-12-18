@@ -1,17 +1,14 @@
 package com.daqem.arc.api.action.holder;
 
 import com.daqem.arc.api.action.IAction;
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.holder.serializer.IActionHolderSerializer;
-import com.daqem.arc.api.action.holder.type.IActionHolderType;
+import com.daqem.arc.data.ActionData;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public interface IActionHolder {
 
-    ResourceLocation getLocation();
+    ResourceLocation getIdentifier();
 
     List<IAction> getActions();
 

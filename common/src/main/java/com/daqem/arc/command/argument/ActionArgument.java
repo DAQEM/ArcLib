@@ -1,8 +1,7 @@
 package com.daqem.arc.command.argument;
 
 import com.daqem.arc.api.action.IAction;
-import com.daqem.arc.api.action.holder.ActionHolderManager;
-import com.daqem.arc.data.ActionManager;
+import com.daqem.arc.data.ActionHolderManager;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -10,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -17,14 +17,17 @@ import java.util.concurrent.CompletableFuture;
 
 public class ActionArgument implements ArgumentType<IAction> {
 
+    public static final ActionArgument INSTANCE = new ActionArgument();
+    public static final SingletonArgumentInfo<ActionArgument> TYPE = SingletonArgumentInfo.contextFree(() -> INSTANCE);
+
     private final ActionHolderManager actionHolderManager;
 
-    public ActionArgument() {
+    private ActionArgument() {
         this.actionHolderManager = ActionHolderManager.getInstance();
     }
 
-    public static ActionArgument action() {
-        return new ActionArgument();
+    public static ArgumentType<IAction> action() {
+        return INSTANCE;
     }
 
     @Override

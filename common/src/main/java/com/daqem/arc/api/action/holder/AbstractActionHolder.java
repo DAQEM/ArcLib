@@ -1,7 +1,6 @@
 package com.daqem.arc.api.action.holder;
 
 import com.daqem.arc.api.action.IAction;
-import com.daqem.arc.api.action.holder.serializer.IActionHolderSerializer;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -25,7 +24,7 @@ public abstract class AbstractActionHolder implements IActionHolder {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public ResourceLocation getIdentifier() {
         return location;
     }
 
@@ -36,7 +35,7 @@ public abstract class AbstractActionHolder implements IActionHolder {
 
     @Override
     public void addAction(IAction action) {
-        this.actions.put(action.getLocation(), action);
+        this.actions.put(action.getIdentifier(), action);
     }
 
     @Override
@@ -46,7 +45,7 @@ public abstract class AbstractActionHolder implements IActionHolder {
 
     @Override
     public void removeAction(IAction action) {
-        this.actions.remove(action.getLocation());
+        this.actions.remove(action.getIdentifier());
     }
 
     @Override

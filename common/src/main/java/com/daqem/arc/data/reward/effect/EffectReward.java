@@ -1,65 +1,82 @@
 package com.daqem.arc.data.reward.effect;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.player.ArcPlayer;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.player.ArcPlayer;
+import com.daqem.arc.api.player.ArcServerPlayer;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
-import com.daqem.arc.api.reward.type.RewardType;
-import com.google.gson.*;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.codec.MobEffectInstanceCodecs;
+import com.daqem.arc.mixin.MobEffectInstanceAccessor;
+import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
 public class EffectReward extends AbstractReward {
 
-    private final MobEffect effect;
-    private final int duration;
-    private final int amplifier;
+    private final MobEffectInstance effectInstance;
 
-    public EffectReward(double chance, int priority, MobEffect effect, int duration, int amplifier) {
+    public EffectReward(double chance, int priority, MobEffectInstance effectInstance) {
         super(chance, priority);
-        this.effect = effect;
-        this.duration = duration;
-        this.amplifier = amplifier;
+        this.effectInstance = effectInstance;
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(effect.getDisplayName(), MobEffectUtil.formatDuration(getMobEffectInstance(), 1.0F), amplifier + 1);
+        return getDescription(effectInstance.getEffect().getDisplayName(), MobEffectUtil.formatDuration(effectInstance, 1.0F), effectInstance.getAmplifier() + 1);
     }
 
     @Override
     public ActionResult apply(ActionData actionData) {
         ArcPlayer player = actionData.getPlayer();
-        player.arc$getPlayer().addEffect(getMobEffectInstance());
+        player.arc$getPlayer().addEffect(new MobEffectInstance(effectInstance));
+        MobEffectInstance effect = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
+        if (player instanceof ArcServerPlayer serverPlayer) {
+            if (effect != null && effect.getEffect().equals(effectInstance.getEffect())) {
+                ((MobEffectInstanceAccessor) effect).arc$setDuration(Math.max(effect.getDuration(), effectInstance.getDuration()));
+                ((MobEffectInstanceAccessor) effect).arc$setAmplifier(Math.max(effect.getAmplifier(), effectInstance.getAmplifier()));
+                ((MobEffectInstanceAccessor) effect).arc$setVisible(effectInstance.isVisible());
+                ((MobEffectInstanceAccessor) effect).arc$setAmbient(effectInstance.isAmbient());
+                ((MobEffectInstanceAccessor) effect).arc$setShowIcon(effectInstance.showIcon());
+            } else {
+                serverPlayer.arc$getPlayer().addEffect(new MobEffectInstance(effectInstance));
+            }
+        }
         return new ActionResult();
-    }
-
-    private MobEffectInstance getMobEffectInstance() {
-        return new MobEffectInstance(effect, duration, amplifier);
     }
 
     @Override
     public IRewardType<?> getType() {
-        return RewardType.EFFECT;
+        return IRewardType.EFFECT;
+    }
+
+    public MobEffect getEffect() {
+        return effectInstance.getEffect();
+    }
+
+    public int getDuration() {
+        return effectInstance.getDuration();
+    }
+
+    public int getAmplifier() {
+        return effectInstance.getAmplifier();
     }
 
     public static class Serializer implements IRewardSerializer<EffectReward> {
 
         @Override
         public EffectReward fromJson(JsonObject jsonObject, double chance, int priority) {
+            MobEffectInstance mobEffectInstance = getMobEffectInstance(jsonObject, "effect");
             return new EffectReward(
                     chance,
                     priority,
-                    getMobEffect(jsonObject, "effect"),
-                    GsonHelper.getAsInt(jsonObject, "duration"),
-                    GsonHelper.getAsInt(jsonObject, "amplifier", 0));
+                    mobEffectInstance
+            );
         }
 
         @Override
@@ -67,17 +84,14 @@ public class EffectReward extends AbstractReward {
             return new EffectReward(
                     chance,
                     priority,
-                    BuiltInRegistries.MOB_EFFECT.byId(friendlyByteBuf.readVarInt()),
-                    friendlyByteBuf.readVarInt(),
-                    friendlyByteBuf.readVarInt());
+                    MobEffectInstanceCodecs.STREAM_CODEC.decode(friendlyByteBuf)
+            );
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, EffectReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeVarInt(BuiltInRegistries.MOB_EFFECT.getId(type.effect));
-            friendlyByteBuf.writeVarInt(type.duration);
-            friendlyByteBuf.writeVarInt(type.amplifier);
+            MobEffectInstanceCodecs.STREAM_CODEC.encode(friendlyByteBuf, type.effectInstance);
         }
     }
 }

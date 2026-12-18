@@ -1,15 +1,15 @@
 package com.daqem.arc.data.condition.entity;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
-import com.google.gson.*;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -28,18 +28,23 @@ public class EntityTypesCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription((Object[]) entityTypes.stream().map(EntityType::getDescription).toArray(Component[]::new));
+        return getDescription(entityTypes.stream().map(EntityType::getDescription)
+                .reduce((a, b) -> ((MutableComponent) a).append(", ").append(b)).orElse(Component.literal("None")));
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
-        Entity entity = actionData.getData(ActionDataType.ENTITY);
+        Entity entity = actionData.getData(IActionDataType.ENTITY);
         return entity != null && entityTypes.contains(entity.getType());
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.ENTITY_TYPES;
+        return IConditionType.ENTITY_TYPES;
+    }
+
+    public List<EntityType<?>> getEntityTypes() {
+        return entityTypes;
     }
 
     public static class Serializer implements IConditionSerializer<EntityTypesCondition> {
@@ -58,7 +63,7 @@ public class EntityTypesCondition extends AbstractCondition {
             List<EntityType<?>> entityTypes = new ArrayList<>();
 
             for (int i = 0; i < entityTypesSize; i++) {
-                entityTypes.add(friendlyByteBuf.readById(BuiltInRegistries.ENTITY_TYPE));
+                entityTypes.add(BuiltInRegistries.ENTITY_TYPE.byId(friendlyByteBuf.readVarInt()));
             }
 
             return new EntityTypesCondition(
@@ -71,7 +76,7 @@ public class EntityTypesCondition extends AbstractCondition {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
             friendlyByteBuf.writeVarInt(type.entityTypes.size());
             for (EntityType<?> entityType : type.entityTypes) {
-                friendlyByteBuf.writeId(BuiltInRegistries.ENTITY_TYPE, entityType);
+                friendlyByteBuf.writeVarInt(BuiltInRegistries.ENTITY_TYPE.getId(entityType));
             }
         }
     }

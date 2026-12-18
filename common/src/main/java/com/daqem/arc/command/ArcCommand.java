@@ -1,13 +1,15 @@
 package com.daqem.arc.command;
 
 import com.daqem.arc.api.action.IAction;
-import com.daqem.arc.api.action.holder.ActionHolderManager;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcServerPlayer;
 import com.daqem.arc.command.argument.ActionArgument;
+import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.networking.ClientboundActionHoldersScreenPacket;
 import com.daqem.arc.networking.ClientboundActionScreenPacket;
+import com.daqem.knot.Knot;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -16,8 +18,8 @@ import java.util.List;
 
 public class ArcCommand {
 
-    public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("arc").requires(source -> source.hasPermission(2))
+    public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registry, Commands.CommandSelection selection) {
+        dispatcher.register(Commands.literal("arc").requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("screen")
                         .then(Commands.literal("action")
                                 .then(Commands.argument("action", ActionArgument.action())
@@ -59,14 +61,14 @@ public class ArcCommand {
             return 0;
         }
         if (source.getPlayer() != null) {
-        new ClientboundActionScreenPacket(action).sendTo(source.getPlayer());
+            Knot.NETWORKING.sendToPlayer(source.getPlayer(), new ClientboundActionScreenPacket(action));
         }
         return 1;
     }
 
     private static int openActionHoldersScreen(CommandSourceStack source, List<IActionHolder> actionHolders) {
         if (source.getPlayer() != null) {
-            new ClientboundActionHoldersScreenPacket(actionHolders).sendTo(source.getPlayer());
+            Knot.NETWORKING.sendToPlayer(source.getPlayer(), new ClientboundActionHoldersScreenPacket(actionHolders));
         }
         return 1;
     }

@@ -1,56 +1,67 @@
 package com.daqem.arc.data.condition.movement;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.math.INumberProvider;
+import com.daqem.arc.api.math.INumberProviderSerializer;
 import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.data.math.ConstantNumberProvider;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 
 public class DistanceCondition extends AbstractCondition {
 
-    private final int distanceInBlocks;
+    private final INumberProvider distanceInBlocks;
 
-    public DistanceCondition(boolean inverted, int distanceInBlocks) {
+    public DistanceCondition(boolean inverted, INumberProvider distanceInBlocks) {
         super(inverted);
         this.distanceInBlocks = distanceInBlocks;
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(distanceInBlocks);
+        return getDescription(distanceInBlocks.getDescription());
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
-        if (actionData.getPlayer() instanceof ArcServerPlayer serverPlayer) {
-            Integer totalDistanceMovedInCm = actionData.getData(ActionDataType.DISTANCE_IN_CM);
-            if (totalDistanceMovedInCm != null) {
-                totalDistanceMovedInCm += serverPlayer.arc$getLastRemainderInCm(this);
+        if (actionData.getPlayer() instanceof ArcServerPlayer accessor) {
+            Double totalDistanceMovedInCm = actionData.getData(IActionDataType.DISTANCE_IN_CM);
+            if (totalDistanceMovedInCm == null || totalDistanceMovedInCm < 0) return false;
 
-                double lastTotalDistanceMovedInCm = serverPlayer.arc$getLastDistanceInCm(this);
-                double currentDistanceMovedInCm = totalDistanceMovedInCm - lastTotalDistanceMovedInCm;
-                double currentDistanceMovedInBlocks = currentDistanceMovedInCm / 100.0;
+            double resolvedDistance = this.distanceInBlocks.resolve(actionData);
+            if (resolvedDistance <= 0) return false; // Prevent infinite loop on edge cases
 
-                if (currentDistanceMovedInBlocks >= distanceInBlocks) {
-                    serverPlayer.arc$setLastDistanceInCm(this, totalDistanceMovedInCm);
-                    return true;
-                }
-                serverPlayer.arc$setLastRemainderInCm(this, (int) (currentDistanceMovedInBlocks % distanceInBlocks) * 100);
+            double lastAccountedDistanceCm = accessor.arc$getActionLastMetDistances().getOrDefault(this, 0.0);
+            double requiredDistanceInCm = resolvedDistance * 100.0;
+            boolean hasMetCondition = false;
+
+            while (totalDistanceMovedInCm - lastAccountedDistanceCm >= requiredDistanceInCm) {
+                hasMetCondition = true;
+                lastAccountedDistanceCm += requiredDistanceInCm;
             }
+
+            if (hasMetCondition) {
+                accessor.arc$setActionLastMetDistance(this, lastAccountedDistanceCm);
+            }
+
+            return hasMetCondition;
         }
         return false;
     }
 
+    public INumberProvider getDistanceInBlocks() {
+        return distanceInBlocks;
+    }
+
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.DISTANCE;
+        return IConditionType.DISTANCE;
     }
 
     public static class Serializer implements IConditionSerializer<DistanceCondition> {
@@ -59,20 +70,22 @@ public class DistanceCondition extends AbstractCondition {
         public DistanceCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new DistanceCondition(
                     inverted,
-                    GsonHelper.getAsInt(jsonObject, "distance_in_blocks"));
+                    getNumberProvider(jsonObject, "distance_in_blocks", new ConstantNumberProvider(1.0))
+            );
         }
 
         @Override
         public DistanceCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new DistanceCondition(
                     inverted,
-                    friendlyByteBuf.readVarInt());
+                    INumberProviderSerializer.fromNetworkStatic(friendlyByteBuf)
+            );
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, DistanceCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeVarInt(type.distanceInBlocks);
+            INumberProviderSerializer.toNetwork(type.distanceInBlocks, friendlyByteBuf);
         }
     }
 }
