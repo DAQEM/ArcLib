@@ -1,0 +1,27 @@
+{
+  "holder": {
+    "type": "arc:player",
+    "id": "arc:player"
+  },
+  "type": "arc:on_get_destroy_speed",
+  "rewards": [
+    {
+      "type": "arc:destroy_speed_multiplier",
+      "multiplier" : 2
+    }
+  ],
+  "conditions": [
+    {
+      "type": "arc:items",
+      "items": [
+        "#minecraft:pickaxes"
+      ]
+    },
+    {
+      "type": "arc:blocks",
+      "blocks": [
+        "#minecraft:mineable/pickaxe"
+      ]
+    }
+  ]
+}

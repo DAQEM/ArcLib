@@ -1,53 +1,46 @@
 package com.daqem.arc;
 
+import com.daqem.arc.api.IArcRegistryAccessor;
+import com.daqem.arc.command.ArcCommand;
 import com.daqem.arc.config.ArcCommonConfig;
-import com.daqem.arc.event.command.EventRegisterCommands;
-import com.daqem.arc.event.triggers.AdvancementEvents;
-import com.daqem.arc.event.triggers.BlockEvents;
-import com.daqem.arc.event.triggers.EntityEvents;
-import com.daqem.arc.event.triggers.ItemEvents;
+import com.daqem.arc.data.ActionHolderManager;
+import com.daqem.arc.data.ActionManager;
+import com.daqem.arc.data.PlayerActionHolderManager;
+import com.daqem.arc.event.*;
 import com.daqem.arc.networking.ArcNetworking;
-import com.mojang.logging.LogUtils;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.Logger;
+import com.daqem.arc.registry.ArcRegistry;
+import com.daqem.arc.registry.EntityDataRegistry;
+import com.daqem.knot.Knot;
 
 public class Arc {
     public static final String MOD_ID = "arc";
-    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Knot API = new Knot(MOD_ID);
+    public static boolean DEBUG = false;
 
-    public static void initCommon() {
-        registerEvents();
+    public static void init() {
+        ArcCommonConfig.init();
         ArcNetworking.init();
+        registerEvents();
+        ArcRegistry.init();
+        EntityDataRegistry.init();
+        Knot.RELOAD_REGISTRY.registerData(Arc.API.getId("please_do_not_use_this"), new PlayerActionHolderManager());
+        Knot.RELOAD_REGISTRY.registerData(Arc.API.getId(MOD_ID), new ActionManager());
     }
 
     private static void registerEvents() {
-        EventRegisterCommands.registerEvent();
+        Knot.Events.Server.COMMAND_REGISTER.register(ArcCommand::registerCommand);
 
-        BlockEvents.registerEvents();
-        ItemEvents.registerEvents();
-        EntityEvents.registerEvents();
         AdvancementEvents.registerEvents();
+        BlockEvents.registerEvents();
+        EntityEvents.registerEvents();
+        ItemEvents.registerEvents();
+        MovementEvents.registerEvents();
+        PlayerEvents.registerEvents();
+        NextTickScheduler.registerEvent();
     }
 
-    public static ResourceLocation getId(String id) {
-        return new ResourceLocation(MOD_ID, id);
-    }
-
-    public static MutableComponent translatable(String str) {
-        return Component.translatable(MOD_ID + "." + str);
-    }
-
-    public static MutableComponent translatable(String str, Object... objects) {
-        return Component.translatable(MOD_ID + "." + str, objects);
-    }
-
-    public static MutableComponent literal(String str) {
-        return Component.literal(str);
-    }
-
-    public static boolean isDebugEnvironment() {
-        return ArcCommonConfig.isDebug.get();
+    @SuppressWarnings("unused")
+    public static IArcRegistryAccessor getRegistryAccessor() {
+        return ActionHolderManager.getInstance();
     }
 }

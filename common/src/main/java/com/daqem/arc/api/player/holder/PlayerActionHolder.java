@@ -1,14 +1,13 @@
 package com.daqem.arc.api.player.holder;
 
 import com.daqem.arc.api.action.holder.AbstractActionHolder;
-import com.daqem.arc.api.action.holder.serializer.IActionHolderSerializer;
-import com.daqem.arc.api.action.holder.type.ActionHolderType;
-import com.daqem.arc.api.action.holder.type.IActionHolderType;
+import com.daqem.arc.api.action.holder.IActionHolderSerializer;
+import com.daqem.arc.api.action.holder.IActionHolderType;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public class PlayerActionHolder extends AbstractActionHolder {
+public final class PlayerActionHolder extends AbstractActionHolder {
 
     public PlayerActionHolder(ResourceLocation location) {
         super(location);
@@ -16,18 +15,18 @@ public class PlayerActionHolder extends AbstractActionHolder {
 
     @Override
     public IActionHolderType<?> getType() {
-        return ActionHolderType.PLAYER_ACTION_TYPE;
+        return IActionHolderType.PLAYER_ACTION_TYPE;
     }
 
     public static class Serializer implements IActionHolderSerializer<PlayerActionHolder> {
 
         @Override
-        public PlayerActionHolder fromJson(ResourceLocation location, JsonObject jsonObject, int i) {
+        public PlayerActionHolder fromJson(JsonObject jsonObject, ResourceLocation location) {
             return new PlayerActionHolder(location);
         }
 
         @Override
-        public PlayerActionHolder fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, int i) {
+        public PlayerActionHolder fromNetwork(FriendlyByteBuf friendlyByteBuf, ResourceLocation location) {
             return new PlayerActionHolder(location);
         }
 

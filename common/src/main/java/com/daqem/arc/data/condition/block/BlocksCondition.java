@@ -1,13 +1,17 @@
 package com.daqem.arc.data.condition.block;
 
-import com.daqem.arc.api.action.data.ActionData;
-import com.daqem.arc.api.action.data.type.ActionDataType;
+import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
-import com.daqem.arc.api.condition.serializer.IConditionSerializer;
-import com.daqem.arc.api.condition.type.ConditionType;
-import com.daqem.arc.api.condition.type.IConditionType;
-import com.google.gson.*;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.daqem.arc.model.ArcBlockState;
+import com.daqem.knot.api.codec.ByteBufCodecs;
+import com.google.gson.JsonObject;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,31 +24,59 @@ import java.util.List;
 
 public class BlocksCondition extends AbstractCondition {
 
-    private final List<Block> blocks;
+    private final List<ArcBlockState> blockStates;
     private final List<TagKey<Block>> blockTags;
 
-    public BlocksCondition(boolean inverted, List<Block> blocks, List<TagKey<Block>> blockTags) {
+    public BlocksCondition(boolean inverted, List<ArcBlockState> blockStates, List<TagKey<Block>> blockTags) {
         super(inverted);
-        this.blocks = blocks;
+        this.blockStates = blockStates;
         this.blockTags = blockTags;
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(blocks.stream().map(Block::getName).toArray(Component[]::new), blockTags.stream().map(TagKey::location).toArray(ResourceLocation[]::new));
+        return getDescription(blockStates.stream().map(x -> x.block().getName()).reduce(
+                (a, b) -> a.append(", ").append(b)
+        ).orElse(Component.literal("No Blocks")
+        ), blockTags.stream().map(TagKey::location).map(ResourceLocation::toString).reduce(
+                (a, b) -> a + ", " + b
+        ).orElse("No Block Tags"));
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
-        BlockState blockState = actionData.getData(ActionDataType.BLOCK_STATE);
+        BlockState blockState = actionData.getData(IActionDataType.BLOCK_STATE);
         return blockState != null
-                && (this.blocks.contains(blockState.getBlock())
+                && (this.blockStates.stream().anyMatch(x -> x.matches(blockState))
                 || this.blockTags.stream().anyMatch(blockState::is));
     }
 
     @Override
     public IConditionType<?> getType() {
-        return ConditionType.BLOCKS;
+        return IConditionType.BLOCKS;
+    }
+
+
+    public List<Block> getBlocks() {
+        return blockStates.stream().map(ArcBlockState::block).toList();
+    }
+
+    public List<ArcBlockState> getBlockStates() {
+        return blockStates;
+    }
+
+    public List<TagKey<Block>> getBlockTags() {
+        return blockTags;
+    }
+
+    public List<Block> getAllBlocks(RegistryAccess registryAccess) {
+        List<Block> allBlocks = new ArrayList<>(getBlocks());
+        for (TagKey<Block> tag : blockTags) {
+            registryAccess.lookupOrThrow(Registries.BLOCK)
+                    .get(tag)
+                    .ifPresent(x -> allBlocks.addAll(x.stream().map(Holder::value).toList()));
+        }
+        return allBlocks;
     }
 
     public static class Serializer implements IConditionSerializer<BlocksCondition> {
@@ -53,22 +85,16 @@ public class BlocksCondition extends AbstractCondition {
         public BlocksCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
             return new BlocksCondition(
                     inverted,
-                    getBlocks(jsonObject, "blocks"),
+                    getBlockStates(jsonObject, "blocks"),
                     getBlockTags(jsonObject, "blocks"));
         }
 
         @Override
         public BlocksCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
-            int blockCount = friendlyByteBuf.readVarInt();
-            int tagCount = friendlyByteBuf.readVarInt();
-
-            List<Block> blocks = new ArrayList<>();
+            List<ArcBlockState> blocks = ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf);
             List<TagKey<Block>> blockTags = new ArrayList<>();
 
-            for (int i = 0; i < blockCount; i++) {
-                blocks.add(friendlyByteBuf.readById(BuiltInRegistries.BLOCK));
-            }
-
+            int tagCount = friendlyByteBuf.readVarInt();
             for (int i = 0; i < tagCount; i++) {
                 blockTags.add(TagKey.create(BuiltInRegistries.BLOCK.key(), friendlyByteBuf.readResourceLocation()));
             }
@@ -77,15 +103,15 @@ public class BlocksCondition extends AbstractCondition {
             return new BlocksCondition(
                     inverted,
                     blocks,
-                    blockTags);
+                    blockTags
+            );
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, BlocksCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeVarInt(type.blocks.size());
+            ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.blockStates);
             friendlyByteBuf.writeVarInt(type.blockTags.size());
-            type.blocks.forEach(block -> friendlyByteBuf.writeId(BuiltInRegistries.BLOCK, block));
             type.blockTags.forEach(tag -> friendlyByteBuf.writeResourceLocation(tag.location()));
         }
     }

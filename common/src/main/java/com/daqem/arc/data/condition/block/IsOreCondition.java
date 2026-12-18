@@ -1,0 +1,62 @@
+package com.daqem.arc.data.condition.block;
+
+import com.daqem.arc.api.action.data.IActionDataType;
+import com.daqem.arc.api.condition.AbstractCondition;
+import com.daqem.arc.api.condition.IConditionSerializer;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.data.ActionData;
+import com.google.gson.JsonObject;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.RedStoneOreBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class IsOreCondition extends AbstractCondition {
+
+    public IsOreCondition(boolean inverted) {
+        super(inverted);
+    }
+
+    @Override
+    public boolean isMet(ActionData actionData) {
+        BlockState blockState = actionData.getData(IActionDataType.BLOCK_STATE);
+        return blockState != null && isOre(blockState.getBlock());
+    }
+
+    @Override
+    public IConditionType<?> getType() {
+        return IConditionType.IS_ORE;
+    }
+
+    @SuppressWarnings("deprecation")
+    public static boolean isOre(Block block) {
+        return ((block instanceof DropExperienceBlock && block != Blocks.SCULK)
+                || block instanceof RedStoneOreBlock
+                || block.defaultBlockState().is(TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "ores")))
+                || block.defaultBlockState().is(TagKey.create(Registries.BLOCK, new ResourceLocation("c", "ores")))
+                || block == Blocks.ANCIENT_DEBRIS);
+    }
+
+    public static class Serializer implements IConditionSerializer<IsOreCondition> {
+
+        @Override
+        public IsOreCondition fromJson(ResourceLocation location, JsonObject jsonObject, boolean inverted) {
+            return new IsOreCondition(inverted);
+        }
+
+        @Override
+        public IsOreCondition fromNetwork(ResourceLocation location, FriendlyByteBuf friendlyByteBuf, boolean inverted) {
+            return new IsOreCondition(inverted);
+        }
+
+        @Override
+        public void toNetwork(FriendlyByteBuf friendlyByteBuf, IsOreCondition type) {
+            IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
+        }
+    }
+}

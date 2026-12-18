@@ -1,14 +1,11 @@
 package com.daqem.arc.mixin;
 
-import com.daqem.arc.Arc;
-import com.daqem.arc.api.action.IAction;
-import com.daqem.arc.api.action.holder.ActionHolderManager;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcServerPlayer;
-import com.daqem.arc.config.ArcCommonConfig;
-import com.daqem.arc.data.ActionManager;
+import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.networking.ClientboundUpdateActionHoldersPacket;
 import com.daqem.arc.networking.ClientboundUpdateActionsPacket;
+import com.daqem.knot.Knot;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,25 +27,24 @@ public abstract class PlayerListMixin {
     @Inject(at = @At("TAIL"), method = "reloadResources")
     private void reloadResources(CallbackInfo ci) {
         for (ServerPlayer player : this.players) {
-            if (ArcCommonConfig.isDebug.get()) {
-                Arc.LOGGER.info("Sending actions to player {}", player.getName().getString());
-            }
             if (player instanceof ArcServerPlayer arcServerPlayer) {
-                List<ResourceLocation> actionHolderLocations = arcServerPlayer.arc$getActionHolders().stream().map(IActionHolder::getLocation).toList();
+                List<ResourceLocation> actionHolderLocations = arcServerPlayer.arc$getActionHolders().stream().map(IActionHolder::getIdentifier).toList();
                 arcServerPlayer.arc$clearActionHolders();
                 List<IActionHolder> actionHolders = ActionHolderManager.getInstance().getActionHolders(actionHolderLocations);
+                arcServerPlayer.arc$getActionLastMetDistances().clear();
                 arcServerPlayer.arc$addActionHolders(actionHolders);
             }
-            new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()).sendTo(player);
-            new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()).sendTo(player);
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
         }
     }
 
     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V", shift = At.Shift.BEFORE), method = "placeNewPlayer")
-    private void placeNewPlayer(Connection connection, ServerPlayer serverPlayer, CallbackInfo ci) {
-        new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()).sendTo(serverPlayer);
-        new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()).sendTo(serverPlayer);
-        if (serverPlayer instanceof ArcServerPlayer arcServerPlayer) {
+    private void placeNewPlayer(Connection connection, ServerPlayer player, CallbackInfo ci) {
+        Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+        Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
+
+        if (player instanceof ArcServerPlayer arcServerPlayer) {
             arcServerPlayer.arc$syncActionHoldersWithClient();
         }
     }

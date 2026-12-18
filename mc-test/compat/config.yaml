@@ -1,0 +1,28 @@
+# ArcLib together with FallingTree and RightClickHarvest.
+# These mods are only loaded in production mode, so build the jars first:
+#   ./gradlew build --no-daemon && mc-test run . --suite mc-test/compat
+mod_id: arc
+mc_version: "1.20.1"
+# mc-test can only launch Fabric and NeoForge, so Forge is not covered by these scenarios
+loaders: [fabric]
+launcher:
+  mode: production
+  fabric_project: ":testmod-fabric"
+  fabric_loader_version: "0.20.1"
+  loader_extra_mods:
+    fabric:
+      - "net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1"
+      - "com.daqem.knot:knot-fabric:2.0.0"
+      - "com.daqem.uilib:uilib-fabric:2.0.0"
+      - "com.daqem.yamlconfig:yamlconfig-fabric:2.0.0"
+      - "maven.modrinth:fallingtree:SLGqTNx5"
+      - "maven.modrinth:rightclickharvest:XSbvzWsZ"
+      # Only needed by RightClickHarvest
+      - "maven.modrinth:jamlib:wdcx00dY"
+      - "maven.modrinth:architectury-api:WbL7MStR"
+server_properties:
+  level-seed: "1"
+  generate-structures: "true"
+error_policy:
+  fail_on_log_error: true
+  ignore_patterns: []

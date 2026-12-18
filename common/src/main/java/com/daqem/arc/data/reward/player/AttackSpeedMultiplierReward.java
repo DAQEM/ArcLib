@@ -1,11 +1,10 @@
 package com.daqem.arc.data.reward.player;
 
-import com.daqem.arc.api.action.data.ActionData;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
-import com.daqem.arc.api.reward.serializer.IRewardSerializer;
-import com.daqem.arc.api.reward.type.IRewardType;
-import com.daqem.arc.api.reward.type.RewardType;
+import com.daqem.arc.api.reward.IRewardSerializer;
+import com.daqem.arc.api.reward.IRewardType;
+import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -32,7 +31,11 @@ public class AttackSpeedMultiplierReward extends AbstractReward {
 
     @Override
     public IRewardType<?> getType() {
-        return RewardType.ATTACK_SPEED_MULTIPLIER;
+        return IRewardType.ATTACK_SPEED_MULTIPLIER;
+    }
+
+    public float getMultiplier() {
+        return multiplier;
     }
 
     public static class Serializer implements IRewardSerializer<AttackSpeedMultiplierReward> {
