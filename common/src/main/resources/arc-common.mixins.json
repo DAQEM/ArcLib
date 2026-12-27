@@ -4,18 +4,12 @@
   "package": "com.daqem.arc.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ClientLanguageMixin",
     "MixinLocalPlayer"
   ],
   "mixins": [
     "EntityAccessor",
-    "MixinAbstractArrow",
-    "MixinAbstractCookingRecipe",
-    "MixinIngredient",
-    "MixinRecipeManager",
     "MixinServerPlayer",
-    "MobEffectInstanceAccessor",
-    "PlayerListMixin"
+    "MobEffectInstanceAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
