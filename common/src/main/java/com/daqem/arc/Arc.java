@@ -2,15 +2,20 @@ package com.daqem.arc;
 
 import com.daqem.arc.api.IArcRegistryAccessor;
 import com.daqem.arc.command.ArcCommand;
+import com.daqem.arc.command.argument.ActionArgument;
 import com.daqem.arc.config.ArcCommonConfig;
 import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.data.ActionManager;
 import com.daqem.arc.data.PlayerActionHolderManager;
+import com.daqem.arc.data.RegistryOpsContext;
 import com.daqem.arc.event.*;
 import com.daqem.arc.networking.ArcNetworking;
 import com.daqem.arc.registry.ArcRegistry;
 import com.daqem.arc.registry.EntityDataRegistry;
 import com.daqem.knot.Knot;
+import com.daqem.knot.api.platform.Platform;
+import com.daqem.knot.events.client.ClientLanguageEvent;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.resources.Identifier;
 
 public class Arc {
@@ -24,8 +29,21 @@ public class Arc {
         registerEvents();
         ArcRegistry.init();
         EntityDataRegistry.init();
+        registerCommandArgumentTypes();
         Knot.RELOAD_REGISTRY.registerData(Arc.API.getId("please_do_not_use_this"), new PlayerActionHolderManager());
-        Knot.RELOAD_REGISTRY.registerData(Arc.API.getId(MOD_ID), new ActionManager());
+        Knot.RELOAD_REGISTRY.registerData(Arc.API.getId(MOD_ID), registries -> {
+            RegistryOpsContext.set(registries);
+            return new ActionManager();
+        });
+        Platform.INFO.executeOnPhysicalClient(() -> () -> ClientLanguageEvent.registerConfigTranslations(MOD_ID));
+    }
+
+    private static void registerCommandArgumentTypes() {
+        Knot.COMMAND_ARGUMENT_REGISTRY.register(
+                Arc.API.getId("action"),
+                ActionArgument.class,
+                SingletonArgumentInfo.contextFree(ActionArgument::action)
+        );
     }
 
     private static void registerEvents() {
@@ -37,7 +55,6 @@ public class Arc {
         ItemEvents.registerEvents();
         MovementEvents.registerEvents();
         PlayerEvents.registerEvents();
-        NextTickScheduler.registerEvent();
     }
 
     @SuppressWarnings("unused")

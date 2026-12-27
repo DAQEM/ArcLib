@@ -7,11 +7,9 @@ import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
-import com.daqem.arc.event.NextTickScheduler;
 import com.daqem.arc.model.ArcBlockState;
 import com.daqem.arc.model.target.ArcPositionTarget;
-import com.daqem.knot.api.platform.KnotPlatform;
-import com.daqem.knot.api.platform.Platform;
+import com.daqem.knot.api.world.level.IServerLevel;
 import com.daqem.knot.events.EventResult;
 import com.daqem.knot.events.common.block.BlockEvent;
 import com.google.gson.JsonObject;
@@ -66,8 +64,11 @@ public class SetBlockReward extends AbstractReward {
             }
 
             if (shouldPlace) {
-                if (Platform.INFO.getPlatform() == KnotPlatform.FABRIC && actionData.getActionType().equals(IActionType.PLACE_BLOCK)) NextTickScheduler.schedule(() -> placeBlock(level, pos, state, player));
-                else placeBlock(level, pos, state, player);
+                if (actionData.getActionType().equals(IActionType.PLACE_BLOCK) && level instanceof IServerLevel serverLevel) {
+                    serverLevel.knot$schedule(1, () -> placeBlock(level, pos, state, player));
+                } else {
+                    placeBlock(level, pos, state, player);
+                }
             }
         }
         return new ActionResult();

@@ -112,8 +112,23 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
     }
 
     @Override
+    public boolean arc$isActionHoldersDirty() {
+        return this.arc$actionHoldersDirty;
+    }
+
+    @Override
+    public void arc$markActionHoldersDirty() {
+        this.arc$actionHoldersDirty = true;
+    }
+
+    @Override
     public BlockPosCache arc$getBlockPosCache() {
         return this.arc$blockPosCache;
+    }
+
+    @Override
+    public void arc$setBlockPosCache(BlockPosCache blockPosCache) {
+        this.arc$blockPosCache = blockPosCache;
     }
 
     @Override
@@ -136,26 +151,10 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
         return arc$getServerPlayer();
     }
 
-    @Inject(at = @At("TAIL"), method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V")
-    public void restoreFrom(ServerPlayer oldPlayer, boolean alive, CallbackInfo ci) {
-        if (oldPlayer instanceof ArcServerPlayer arcServerPlayer) {
-            this.arc$actionLastMetDistances.putAll(arcServerPlayer.arc$getActionLastMetDistances());
-            this.arc$blockPosCache = arcServerPlayer.arc$getBlockPosCache();
-            this.arc$actionHoldersDirty = true;
-        }
-    }
-
     @Inject(at = @At("TAIL"), method = "<init>")
-    public void readAdditionalSaveData(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation, CallbackInfo ci) {
+    public void readAdditionalSaveData(MinecraftServer server, ServerLevel level, GameProfile gameProfile, ClientInformation clientInformation, CallbackInfo ci) {
         if (((ServerPlayer) (Object) this) instanceof ArcPlayer arcPlayer) {
             arcPlayer.arc$addActionHolders(PlayerActionHolderManager.getInstance().getPlayerActionHoldersList());
-        }
-    }
-
-    @Inject(at = @At("TAIL"), method = "tick")
-    private void arc$tick(CallbackInfo ci) {
-        if (this.arc$actionHoldersDirty) {
-            this.arc$syncActionHoldersWithClient();
         }
     }
 }
