@@ -3,13 +3,21 @@ package com.daqem.arc.event;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.action.data.IActionDataType;
+import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.arc.data.ActionHolderManager;
+import com.daqem.arc.networking.ClientboundUpdateActionHoldersPacket;
+import com.daqem.arc.networking.ClientboundUpdateActionsPacket;
 import com.daqem.knot.Knot;
 import com.daqem.knot.events.EventPriority;
 import com.daqem.knot.events.EventResult;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+
+import java.util.List;
 
 public class PlayerEvents {
 
@@ -295,5 +303,42 @@ public class PlayerEvents {
                         .sendToAction();
             }
         }, EventPriority.HIGH);
+
+        Knot.Events.Player.PLAYER_CLONE.register((oldPlayer, newPlayer, alive) -> {
+            if (oldPlayer instanceof ArcServerPlayer oldArcPlayer && newPlayer instanceof ArcServerPlayer newArcPlayer) {
+                newArcPlayer.arc$getActionLastMetDistances().putAll(oldArcPlayer.arc$getActionLastMetDistances());
+                newArcPlayer.arc$setBlockPosCache(oldArcPlayer.arc$getBlockPosCache());
+                newArcPlayer.arc$markActionHoldersDirty();
+            }
+        });
+
+        Knot.Events.Server.Tick.SERVER_PLAYER_POST.register(player -> {
+            if (player instanceof ArcServerPlayer arcServerPlayer && arcServerPlayer.arc$isActionHoldersDirty()) {
+                arcServerPlayer.arc$syncActionHoldersWithClient();
+            }
+        });
+
+        Knot.Events.Player.PLAYER_JOIN.register(player -> {
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
+
+            if (player instanceof ArcServerPlayer arcServerPlayer) {
+                arcServerPlayer.arc$syncActionHoldersWithClient();
+            }
+        });
+
+        Knot.Events.Server.RELOAD_SYNC_PLAYERS.register((playerList, players) -> {
+            for (ServerPlayer player : players) {
+                if (player instanceof ArcServerPlayer arcServerPlayer) {
+                    List<Identifier> actionHolderLocations = arcServerPlayer.arc$getActionHolders().stream().map(IActionHolder::getIdentifier).toList();
+                    arcServerPlayer.arc$clearActionHolders();
+                    List<IActionHolder> actionHolders = ActionHolderManager.getInstance().getActionHolders(actionHolderLocations);
+                    arcServerPlayer.arc$getActionLastMetDistances().clear();
+                    arcServerPlayer.arc$addActionHolders(actionHolders);
+                }
+                Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+                Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
+            }
+        });
     }
 }
