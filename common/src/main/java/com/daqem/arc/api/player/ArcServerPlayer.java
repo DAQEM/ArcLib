@@ -17,4 +17,10 @@ public interface ArcServerPlayer extends ArcPlayer {
     void arc$syncActionHoldersWithClient();
 
     BlockPosCache arc$getBlockPosCache();
+    boolean arc$isActionHoldersDirty();
+
+    void arc$markActionHoldersDirty();
+
+
+    void arc$setBlockPosCache(BlockPosCache blockPosCache);
 }

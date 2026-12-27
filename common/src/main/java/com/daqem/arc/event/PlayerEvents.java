@@ -1,5 +1,13 @@
 package com.daqem.arc.event;
 
+import com.daqem.arc.api.action.holder.IActionHolder;
+import com.daqem.arc.data.ActionHolderManager;
+import com.daqem.arc.networking.ClientboundUpdateActionHoldersPacket;
+import com.daqem.arc.networking.ClientboundUpdateActionsPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.List;
+import com.daqem.arc.data.PlayerActionHolderManager;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.action.data.IActionDataType;
@@ -14,6 +22,48 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 public class PlayerEvents {
 
     public static void registerEvents() {
+        Knot.Events.Player.CREATE.register(player -> {
+            if (player instanceof ArcPlayer arcPlayer) {
+                arcPlayer.arc$addActionHolders(PlayerActionHolderManager.getInstance().getPlayerActionHoldersList());
+            }
+        });
+        Knot.Events.Player.PLAYER_CLONE.register((oldPlayer, newPlayer, alive) -> {
+            if (oldPlayer instanceof ArcServerPlayer oldArcPlayer && newPlayer instanceof ArcServerPlayer newArcPlayer) {
+                newArcPlayer.arc$getActionLastMetDistances().putAll(oldArcPlayer.arc$getActionLastMetDistances());
+                newArcPlayer.arc$setBlockPosCache(oldArcPlayer.arc$getBlockPosCache());
+                newArcPlayer.arc$markActionHoldersDirty();
+            }
+        });
+
+        Knot.Events.Server.Tick.SERVER_PLAYER_POST.register(player -> {
+            if (player instanceof ArcServerPlayer arcServerPlayer && arcServerPlayer.arc$isActionHoldersDirty()) {
+                arcServerPlayer.arc$syncActionHoldersWithClient();
+            }
+        });
+
+        Knot.Events.Player.PLAYER_JOIN.register(player -> {
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+            Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
+
+            if (player instanceof ArcServerPlayer arcServerPlayer) {
+                arcServerPlayer.arc$syncActionHoldersWithClient();
+            }
+        });
+
+        Knot.Events.Server.RELOAD_RESOURCES.register(playerList -> {
+            for (ServerPlayer player : playerList.getPlayers()) {
+                if (player instanceof ArcServerPlayer arcServerPlayer) {
+                    List<ResourceLocation> actionHolderLocations = arcServerPlayer.arc$getActionHolders().stream().map(IActionHolder::getIdentifier).toList();
+                    arcServerPlayer.arc$clearActionHolders();
+                    List<IActionHolder> actionHolders = ActionHolderManager.getInstance().getActionHolders(actionHolderLocations);
+                    arcServerPlayer.arc$getActionLastMetDistances().clear();
+                    arcServerPlayer.arc$addActionHolders(actionHolders);
+                }
+                Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionsPacket(ActionHolderManager.getInstance().getActions()));
+                Knot.NETWORKING.sendToPlayer(player, new ClientboundUpdateActionHoldersPacket(ActionHolderManager.getInstance().getActionHolders()));
+            }
+        });
+
         Knot.Events.Player.ENTITY_HURT_PLAYER.register((serverPlayer, damageSource, damage) -> {
             if (serverPlayer instanceof ArcServerPlayer arcServerPlayer) {
                 ActionResult actionResult = new ActionDataBuilder(arcServerPlayer, IActionType.GET_HURT)

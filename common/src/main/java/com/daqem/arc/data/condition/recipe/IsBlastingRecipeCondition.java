@@ -1,6 +1,6 @@
 package com.daqem.arc.data.condition.recipe;
 
-import com.daqem.arc.api.IArcAbstractCookingRecipe;
+import com.daqem.knot.api.world.item.IAbstractCookingRecipe;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -24,7 +24,7 @@ public class IsBlastingRecipeCondition extends IsRecipeCondition {
             if (recipe instanceof BlastingRecipe) {
                 return true;
             }
-            if (recipe instanceof IArcAbstractCookingRecipe smeltingRecipe) {
+            if (recipe instanceof IAbstractCookingRecipe smeltingRecipe) {
                 return RecipeCache.isRecipeType(actionData, smeltingRecipe, BlastingRecipe.class);
             }
         }
