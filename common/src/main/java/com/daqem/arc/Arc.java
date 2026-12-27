@@ -1,5 +1,9 @@
 package com.daqem.arc;
 
+import com.daqem.knot.api.platform.Platform;
+import com.daqem.arc.command.argument.ActionArgument;
+import com.daqem.arc.client.translator.ConfigTranslator;
+import com.daqem.arc.data.RegistryOpsContext;
 import com.daqem.arc.api.IArcRegistryAccessor;
 import com.daqem.arc.command.ArcCommand;
 import com.daqem.arc.config.ArcCommonConfig;
@@ -36,7 +40,10 @@ public class Arc {
         ItemEvents.registerEvents();
         MovementEvents.registerEvents();
         PlayerEvents.registerEvents();
-        NextTickScheduler.registerEvent();
+        Knot.COMMAND_ARGUMENT_REGISTRY.register(API.getId("action"), ActionArgument.class, () -> ActionArgument.TYPE);
+        Knot.Events.Server.REGISTRIES_READY.register(RegistryOpsContext::set);
+        Platform.INFO.executeOnPhysicalClient(() -> () ->
+                Knot.Events.Client.LANGUAGE_LOAD_TRANSLATIONS.register(ConfigTranslator::load));
     }
 
     @SuppressWarnings("unused")
