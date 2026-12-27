@@ -5,19 +5,12 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "${mod_id}.refmap.json",
   "client": [
-    "ClientLanguageMixin",
     "MixinLocalPlayer"
   ],
   "mixins": [
     "EntityAccessor",
-    "MixinAbstractArrow",
-    "MixinAbstractCookingRecipe",
-    "MixinIngredient",
-    "MixinReloadableServerResources",
-    "MixinServerGamePacketListenerImpl",
     "MixinServerPlayer",
-    "MobEffectInstanceAccessor",
-    "PlayerListMixin"
+    "MobEffectInstanceAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
