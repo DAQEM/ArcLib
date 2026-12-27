@@ -1,18 +1,13 @@
 package com.daqem.arc.mixin;
 
 import com.daqem.arc.api.action.holder.IActionHolder;
-import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.player.ArcServerPlayer;
-import com.daqem.arc.data.PlayerActionHolderManager;
 import com.daqem.arc.networking.ClientboundSyncPlayerActionHoldersPacket;
 import com.daqem.arc.player.BlockPosCache;
 import com.daqem.knot.Knot;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ClientInformation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Player;
@@ -21,9 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -137,26 +129,18 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
         return arc$getServerPlayer();
     }
 
-    @Inject(at = @At("TAIL"), method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V")
-    public void restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
-        if (oldPlayer instanceof ArcServerPlayer arcServerPlayer) {
-            this.arc$actionLastMetDistances.putAll(arcServerPlayer.arc$getActionLastMetDistances());
-            this.arc$blockPosCache = arcServerPlayer.arc$getBlockPosCache();
-            this.arc$actionHoldersDirty = true;
-        }
+    @Override
+    public boolean arc$isActionHoldersDirty() {
+        return this.arc$actionHoldersDirty;
     }
 
-    @Inject(at = @At("TAIL"), method = "<init>")
-    public void readAdditionalSaveData(MinecraftServer server, ServerLevel level, GameProfile gameProfile, ClientInformation clientInformation, CallbackInfo ci) {
-        if (((ServerPlayer) (Object) this) instanceof ArcPlayer arcPlayer) {
-            arcPlayer.arc$addActionHolders(PlayerActionHolderManager.getInstance().getPlayerActionHoldersList());
-        }
+    @Override
+    public void arc$markActionHoldersDirty() {
+        this.arc$actionHoldersDirty = true;
     }
 
-    @Inject(at = @At("TAIL"), method = "tick")
-    private void arc$tick(CallbackInfo ci) {
-        if (this.arc$actionHoldersDirty) {
-            this.arc$syncActionHoldersWithClient();
-        }
+    @Override
+    public void arc$setBlockPosCache(BlockPosCache blockPosCache) {
+        this.arc$blockPosCache = blockPosCache;
     }
 }
