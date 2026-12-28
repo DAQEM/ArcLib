@@ -28,7 +28,7 @@ public class ChanceCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        return actionData.getPlayer().arc$nextRandomDouble() * 100 <= chance.resolve(actionData);
+        return actionData.nextRandomDouble() * 100 <= chance.resolve(actionData);
     }
 
     public INumberProvider getChance() {

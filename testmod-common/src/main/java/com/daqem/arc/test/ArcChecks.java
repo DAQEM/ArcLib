@@ -4,6 +4,10 @@ import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.player.ArcPlayer;
+import com.daqem.arc.api.condition.ConditionEvaluator;
+import com.daqem.arc.api.action.data.IActionDataType;
+import com.daqem.arc.data.condition.AndCondition;
+import com.daqem.arc.data.condition.combat.CriticalHitCondition;
 import com.daqem.arc.api.player.holder.PlayerActionHolder;
 import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.data.ActionManager;
@@ -17,6 +21,15 @@ final class ArcChecks {
     }
 
     static void run(ArcPlayer player) throws Exception {
+        var critical = new CriticalHitCondition(true);
+        var group = new AndCondition(true, List.of(critical));
+        var preview = ConditionEvaluator.evaluate(player, List.of(group));
+        check(!preview.passed() && preview.checks().getFirst().children().getFirst().status()
+                == ConditionEvaluator.Status.MISSING, "inverted missing context passed");
+        var supplied = new ActionDataBuilder(player, IActionType.JUMP)
+                .withData(IActionDataType.IS_CRITICAL_HIT, true).build();
+        check(ConditionEvaluator.evaluate(supplied, List.of(group)).passed(), "nested inversion");
+        check(!critical.describe().icon().isEmpty(), "missing icon");
         var owner = new PlayerActionHolder(TestMod.getId("team"));
         var json = new JsonObject();
         json.addProperty("type", "arc:on_jump");

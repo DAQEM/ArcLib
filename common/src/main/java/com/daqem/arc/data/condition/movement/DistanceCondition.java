@@ -46,7 +46,7 @@ public class DistanceCondition extends AbstractCondition {
                 lastAccountedDistanceCm += requiredDistanceInCm;
             }
 
-            if (hasMetCondition) {
+            if (hasMetCondition && !actionData.isPreview()) {
                 accessor.arc$setActionLastMetDistance(this, lastAccountedDistanceCm);
             }
 

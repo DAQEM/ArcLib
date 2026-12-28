@@ -44,6 +44,11 @@ public class ItemsCondition extends AbstractCondition {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack getIcon() {
+        return items.isEmpty() ? net.minecraft.world.item.Items.CHEST.getDefaultInstance() : items.getFirst().getItemStack().copy();
+    }
+
+    @Override
     public boolean isMet(ActionData actionData) {
         ItemStack actionStack = actionData.getData(IActionDataType.ITEM_STACK);
         if (actionStack == null) {

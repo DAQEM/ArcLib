@@ -44,6 +44,11 @@ public class ItemEquippedCondition extends AbstractCondition {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack getIcon() {
+        return getItemStack().copy();
+    }
+
+    @Override
     public boolean isMet(ActionData actionData) {
         Player player = actionData.getPlayer().arc$getPlayer();
         ItemStack targetStack = getItemStack();

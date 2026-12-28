@@ -39,11 +39,19 @@ public class OrCondition extends AbstractCondition {
         return conditions;
     }
 
-    public static class Serializer implements IConditionSerializer<OrCondition> {
+    public static class Serializer extends GroupSerializer<OrCondition> {
+        @Override
+        protected OrCondition create(boolean inverted, List<ICondition> conditions) {
+            return new OrCondition(inverted, conditions);
+        }
+    }
+
+    public abstract static class GroupSerializer<T extends OrCondition> implements IConditionSerializer<T> {
+        protected abstract T create(boolean inverted, List<ICondition> conditions);
 
         @Override
         @SuppressWarnings("unchecked")
-        public OrCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
+        public T fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             List<ICondition> tempConditions = new ArrayList<>();
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "conditions");
             jsonArray.forEach(jsonElement -> {
@@ -58,11 +66,11 @@ public class OrCondition extends AbstractCondition {
                 }
                 tempConditions.add(conditionSerializer.fromJson(location, conditionObject));
             });
-            return new OrCondition(inverted, tempConditions);
+            return create(inverted, tempConditions);
         }
 
         @Override
-        public OrCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
+        public T fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             List<ICondition> tempConditions = new ArrayList<>();
             int size = friendlyByteBuf.readVarInt();
             for (int i = 0; i < size; i++) {
@@ -72,15 +80,15 @@ public class OrCondition extends AbstractCondition {
                 }
             }
 
-            return new OrCondition(
+            return create(
                     inverted, tempConditions);
         }
 
         @Override
-        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, OrCondition type) {
+        public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, T type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeVarInt(type.conditions.size());
-            type.conditions.forEach(condition ->
+            friendlyByteBuf.writeVarInt(type.getConditions().size());
+            type.getConditions().forEach(condition ->
                     IConditionSerializer.toNetwork(condition, friendlyByteBuf, condition.getType().getIdentifier()));
         }
     }

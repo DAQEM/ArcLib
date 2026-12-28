@@ -28,6 +28,11 @@ public class BlockCondition extends AbstractCondition {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack getIcon() {
+        return getBlock().asItem().getDefaultInstance();
+    }
+
+    @Override
     public boolean isMet(ActionData actionData) {
         BlockState blockState = actionData.getData(IActionDataType.BLOCK_STATE);
         return blockState != null && this.blockState.matches(blockState);

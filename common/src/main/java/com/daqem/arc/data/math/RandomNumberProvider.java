@@ -30,7 +30,7 @@ public class RandomNumberProvider implements INumberProvider {
             maxVal = temp;
         }
 
-        return minVal + (actionData.getPlayer().arc$nextRandomDouble() * (maxVal - minVal));
+        return minVal + (actionData.nextRandomDouble() * (maxVal - minVal));
     }
 
     @Override

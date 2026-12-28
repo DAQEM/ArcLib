@@ -29,6 +29,10 @@ public class ActionData implements IActionData {
         return (T) this.actionData.get(actionDataType);
     }
 
+    public boolean isPreview() { return false; }
+
+    public double nextRandomDouble() { return player.arc$nextRandomDouble(); }
+
     @Override
     public ArcPlayer getPlayer() {
         return player;
