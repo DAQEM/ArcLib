@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -40,6 +42,16 @@ public class EntityDataCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<EntityDataCondition> {
+        @Override
+        public void define(ArcFields<EntityDataCondition> fields) {
+            ArcFields<EntityDataProperty> property = new ArcFields<>();
+            property.field("id", Type.IDENTIFIER, EntityDataProperty::id);
+            property.field("value", Type.STRING, EntityDataProperty::value);
+            property.field("comparison", Type.ENUM, EntityDataProperty::comparisonType).choices(com.daqem.arc.api.ComparisonType.class).optional("==");
+            fields.field("properties", Type.OBJECT, v -> v.properties).list().children(property);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcEntityTarget.class).optional(ArcEntityTarget.PLAYER);
+        }
+
         @Override
         public EntityDataCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             List<EntityDataProperty> properties = getEntityDataProperties(jsonObject, "properties");

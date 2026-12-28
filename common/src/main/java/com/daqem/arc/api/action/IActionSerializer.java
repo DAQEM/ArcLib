@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public interface IActionSerializer<T extends IAction> extends ArcSerializer {
+public interface IActionSerializer<T extends IAction> extends ArcSerializer, com.daqem.arc.api.definition.Definable<T> {
 
     StreamCodec<RegistryFriendlyByteBuf, IAction> STREAM_CODEC = StreamCodec.of(
             (buf, action) -> toNetwork(action, buf),

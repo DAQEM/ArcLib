@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -41,6 +43,11 @@ public class DestroySpeedMultiplierReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<DestroySpeedMultiplierReward> {
+        @Override
+        public void define(ArcFields<DestroySpeedMultiplierReward> fields) {
+            fields.field("multiplier", Type.NUMBER_PROVIDER, v -> v.multiplier).optional(1.0);
+        }
+
         @Override
         public DestroySpeedMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new DestroySpeedMultiplierReward(chance, priority, getNumberProvider(jsonObject, "multiplier", new ConstantNumberProvider(1.0)));

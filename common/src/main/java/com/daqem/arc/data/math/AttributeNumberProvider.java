@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -57,6 +59,12 @@ public class AttributeNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<AttributeNumberProvider> {
+        @Override
+        public void define(ArcFields<AttributeNumberProvider> fields) {
+            fields.field("attribute", Type.IDENTIFIER, v -> v.attributeId).picker("attribute", false);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcEntityTarget.class).optional(ArcEntityTarget.PLAYER);
+        }
+
         @Override
         public AttributeNumberProvider fromJson(JsonObject jsonObject) {
             return new AttributeNumberProvider(

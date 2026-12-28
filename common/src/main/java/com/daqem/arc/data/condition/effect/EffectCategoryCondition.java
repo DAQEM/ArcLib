@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.effect;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -42,6 +44,11 @@ public class EffectCategoryCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<EffectCategoryCondition> {
+
+        @Override
+        public void define(ArcFields<EffectCategoryCondition> fields) {
+            fields.field("category", Type.ENUM, v -> v.effectCategory).choices(MobEffectCategory.class);
+        }
 
         @Override
         public EffectCategoryCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

@@ -12,6 +12,11 @@ import com.daqem.arc.api.player.holder.PlayerActionHolder;
 import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.data.ActionManager;
 import com.google.gson.JsonObject;
+import com.daqem.arc.api.definition.ArcCodecs;
+import com.daqem.arc.api.action.IActionSerializer;
+import com.mojang.serialization.JsonOps;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import java.util.List;
 
@@ -21,6 +26,32 @@ final class ArcChecks {
     }
 
     static void run(ArcPlayer player) throws Exception {
+        var registry = player.arc$getLevel().registryAccess();
+        var ops = registry.createSerializationContext(JsonOps.INSTANCE);
+        var definitions = ArcCodecs.definitions(TestMod.getId("example"));
+        check(definitions.size() > 150, "incomplete Arc registry");
+        check(ArcCodecs.NUMBER_PROVIDER.parse(ops, new JsonObject()).error().isPresent(), "invalid provider accepted");
+        var loaded = ActionHolderManager.getInstance().getActions();
+        check(loaded.size() >= 45, "missing datapack fixtures");
+        for (var loadedAction : loaded) {
+            var codec = ArcCodecs.action(loadedAction.getIdentifier());
+            var encoded = codec.encodeStart(ops, loadedAction).getOrThrow();
+            var decoded = codec.parse(ops, encoded).getOrThrow();
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registry);
+            try {
+                IActionSerializer.toNetwork(loadedAction, buffer);
+                var network = IActionSerializer.fromNetwork(buffer);
+                check(!buffer.isReadable(), "trailing packet data");
+                check(encoded.equals(codec.encodeStart(ops, network).getOrThrow()), "packet mismatch " + encoded);
+                IActionSerializer.toNetwork(loadedAction, buffer);
+                int length = buffer.readableBytes();
+                IActionSerializer.toNetwork(decoded, buffer);
+                check(buffer.readableBytes() == 2 * length && buffer.readSlice(length).equals(buffer.readSlice(length)),
+                        "wire mismatch " + encoded);
+            } finally {
+                buffer.release();
+            }
+        }
         var critical = new CriticalHitCondition(true);
         var group = new AndCondition(true, List.of(critical));
         var preview = ConditionEvaluator.evaluate(player, List.of(group));

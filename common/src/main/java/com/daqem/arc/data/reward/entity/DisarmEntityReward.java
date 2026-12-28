@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
@@ -52,6 +54,12 @@ public class DisarmEntityReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<DisarmEntityReward> {
+
+        @Override
+        public void define(ArcFields<DisarmEntityReward> fields) {
+            fields.field("item_target", Type.ENUM, v -> v.itemTarget).choices(ArcItemTarget.class).optional(ArcItemTarget.MAIN_HAND);
+            fields.field("position_target", Type.ENUM, v -> v.positionTarget).choices(ArcPositionTarget.class).optional(ArcPositionTarget.ENTITY);
+        }
 
         @Override
         public DisarmEntityReward fromJson(JsonObject jsonObject, double chance, int priority) {

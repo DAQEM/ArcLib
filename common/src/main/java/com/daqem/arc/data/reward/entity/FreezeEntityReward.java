@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -45,6 +47,11 @@ public class FreezeEntityReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<FreezeEntityReward> {
+
+        @Override
+        public void define(ArcFields<FreezeEntityReward> fields) {
+            fields.field("duration", Type.NUMBER_PROVIDER, v -> v.duration).optional(100.0);
+        }
 
         @Override
         public FreezeEntityReward fromJson(JsonObject jsonObject, double chance, int priority) {

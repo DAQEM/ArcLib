@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -63,6 +65,12 @@ public class SpawnEntityReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<SpawnEntityReward> {
+
+        @Override
+        public void define(ArcFields<SpawnEntityReward> fields) {
+            fields.field("entity_type", Type.IDENTIFIER, v -> v.entityType).picker("entity_type", false);
+            fields.field("count", Type.NUMBER_PROVIDER, v -> v.count).optional(1.0);
+        }
 
         @Override
         public SpawnEntityReward fromJson(JsonObject jsonObject, double chance, int priority) {

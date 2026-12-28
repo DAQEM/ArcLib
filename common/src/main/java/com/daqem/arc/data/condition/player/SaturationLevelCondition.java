@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -50,6 +52,12 @@ public class SaturationLevelCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<SaturationLevelCondition> {
+
+        @Override
+        public void define(ArcFields<SaturationLevelCondition> fields) {
+            fields.field("saturation_level", Type.NUMBER_PROVIDER, v -> v.saturationLevel).optional(0.0);
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+        }
 
         @Override
         public SaturationLevelCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

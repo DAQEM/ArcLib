@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -45,6 +47,11 @@ public class BiomeCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<BiomeCondition> {
+
+        @Override
+        public void define(ArcFields<BiomeCondition> fields) {
+            fields.field("biomes", Type.IDENTIFIER, v -> v.biomes).list().picker("worldgen/biome", true);
+        }
 
         @Override
         public BiomeCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

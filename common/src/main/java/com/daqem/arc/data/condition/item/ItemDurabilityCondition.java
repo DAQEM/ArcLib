@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -71,6 +73,14 @@ public class ItemDurabilityCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemDurabilityCondition> {
+        @Override
+        public void define(ArcFields<ItemDurabilityCondition> fields) {
+            fields.field("durability", Type.NUMBER_PROVIDER, v -> v.durability).optional(0.0);
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+            fields.field("is_percentage", Type.BOOLEAN, v -> v.isPercentage).optional(false);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcItemTarget.class).optional(ArcItemTarget.ACTION);
+        }
+
         @Override
         public ItemDurabilityCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new ItemDurabilityCondition(

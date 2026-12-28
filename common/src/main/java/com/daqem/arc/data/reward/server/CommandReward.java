@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.server;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.player.ArcPlayer;
@@ -74,6 +76,11 @@ public class CommandReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<CommandReward> {
+
+        @Override
+        public void define(ArcFields<CommandReward> fields) {
+            fields.field("command", Type.STRING, v -> v.command);
+        }
 
         @Override
         public CommandReward fromJson(JsonObject jsonObject, double chance, int priority) {

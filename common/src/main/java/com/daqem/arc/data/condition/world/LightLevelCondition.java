@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -51,6 +53,12 @@ public class LightLevelCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<LightLevelCondition> {
+
+        @Override
+        public void define(ArcFields<LightLevelCondition> fields) {
+            fields.field("light_level", Type.NUMBER_PROVIDER, v -> v.lightLevel).optional(0.0);
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+        }
 
         @Override
         public LightLevelCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

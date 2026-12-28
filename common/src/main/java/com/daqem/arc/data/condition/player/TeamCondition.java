@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -42,6 +44,11 @@ public class TeamCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<TeamCondition> {
+
+        @Override
+        public void define(ArcFields<TeamCondition> fields) {
+            fields.field("team", Type.STRING, v -> v.team);
+        }
 
         @Override
         public TeamCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

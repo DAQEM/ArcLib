@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.result.ActionResult;
@@ -90,6 +92,13 @@ public class SetBlockReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<SetBlockReward> {
+
+        @Override
+        public void define(ArcFields<SetBlockReward> fields) {
+            fields.field("block", Type.BLOCK, v -> v.blockState).picker("block", false);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcPositionTarget.class).optional(ArcPositionTarget.BLOCK);
+            fields.field("place_as_player", Type.BOOLEAN, v -> v.placeAsPlayer).optional(true);
+        }
 
         @Override
         public SetBlockReward fromJson(JsonObject jsonObject, double chance, int priority) {

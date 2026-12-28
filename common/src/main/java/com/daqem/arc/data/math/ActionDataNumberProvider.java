@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.math.INumberProvider;
@@ -49,6 +51,11 @@ public class ActionDataNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<ActionDataNumberProvider> {
+
+        @Override
+        public void define(ArcFields<ActionDataNumberProvider> fields) {
+            fields.field("data", Type.IDENTIFIER, v -> v.dataTypeId).picker("arc:action_data", false);
+        }
 
         @Override
         public ActionDataNumberProvider fromJson(JsonObject jsonObject) {

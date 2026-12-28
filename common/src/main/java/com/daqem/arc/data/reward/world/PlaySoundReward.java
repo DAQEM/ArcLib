@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -81,6 +83,15 @@ public class PlaySoundReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<PlaySoundReward> {
+
+        @Override
+        public void define(ArcFields<PlaySoundReward> fields) {
+            fields.field("sound", Type.IDENTIFIER, v -> v.soundEvent.value().location()).picker("sound_event", false);
+            fields.field("volume", Type.NUMBER_PROVIDER, v -> v.volume).optional(1.0);
+            fields.field("pitch", Type.NUMBER_PROVIDER, v -> v.pitch).optional(1.0);
+            fields.field("position", Type.ENUM, v -> v.positionTarget).choices(ArcPositionTarget.class).optional(ArcPositionTarget.PLAYER);
+            fields.field("sound_source", Type.ENUM, v -> v.soundSource).choices(SoundSource.class).optional(SoundSource.PLAYERS);
+        }
 
         @Override
         public PlaySoundReward fromJson(JsonObject jsonObject, double chance, int priority) {

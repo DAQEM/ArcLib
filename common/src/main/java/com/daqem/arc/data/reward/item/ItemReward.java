@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -65,6 +67,12 @@ public class ItemReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<ItemReward> {
+
+        @Override
+        public void define(ArcFields<ItemReward> fields) {
+            fields.field("item", Type.ITEM, v -> v.itemStackTemplate).picker("item", false);
+            fields.field("amount", Type.NUMBER_PROVIDER, v -> v.amount).derived("item.count");
+        }
 
         @Override
         public ItemReward fromJson(JsonObject jsonObject, double chance, int priority) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -65,6 +67,12 @@ public class BlockHardnessCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<BlockHardnessCondition> {
+
+        @Override
+        public void define(ArcFields<BlockHardnessCondition> fields) {
+            fields.field("min", Type.NUMBER_PROVIDER, v -> v.min).optional(Float.MIN_VALUE);
+            fields.field("max", Type.NUMBER_PROVIDER, v -> v.max).optional(Float.MAX_VALUE);
+        }
 
         @Override
         public BlockHardnessCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

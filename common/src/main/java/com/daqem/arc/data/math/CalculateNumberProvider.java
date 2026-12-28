@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.MathOperator;
 import com.daqem.arc.api.math.INumberProvider;
@@ -59,6 +61,15 @@ public class CalculateNumberProvider implements INumberProvider {
     public record Modifier(MathOperator operator, INumberProvider value) {}
 
     public static class Serializer implements INumberProviderSerializer<CalculateNumberProvider> {
+
+        @Override
+        public void define(ArcFields<CalculateNumberProvider> fields) {
+            fields.field("base", Type.NUMBER_PROVIDER, v -> v.base);
+            ArcFields<Modifier> modifier = new ArcFields<>();
+            modifier.field("operator", Type.ENUM, Modifier::operator).choices(MathOperator.class);
+            modifier.field("value", Type.NUMBER_PROVIDER, Modifier::value);
+            fields.field("modifiers", Type.OBJECT, v -> v.modifiers).emptyList().children(modifier);
+        }
 
         @Override
         public CalculateNumberProvider fromJson(JsonObject jsonObject) {

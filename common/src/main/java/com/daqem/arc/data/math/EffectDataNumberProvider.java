@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -63,6 +65,13 @@ public class EffectDataNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<EffectDataNumberProvider> {
+        @Override
+        public void define(ArcFields<EffectDataNumberProvider> fields) {
+            fields.field("effect", Type.IDENTIFIER, v -> v.effect).picker("mob_effect", false);
+            fields.field("property", Type.ENUM, v -> v.property).choices(EffectDataProperty.class).optional("amplifier");
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcEntityTarget.class).optional(ArcEntityTarget.PLAYER);
+        }
+
         @Override
         public EffectDataNumberProvider fromJson(JsonObject jsonObject) {
             String propStr = GsonHelper.getAsString(jsonObject, "property", "AMPLIFIER").toUpperCase(Locale.ROOT);

@@ -7,7 +7,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 
-public interface IConditionSerializer<T extends ICondition> extends ArcSerializer {
+public interface IConditionSerializer<T extends ICondition> extends ArcSerializer, com.daqem.arc.api.definition.Definable<T> {
 
     T fromJson(Identifier location, JsonObject jsonObject, boolean inverted);
 

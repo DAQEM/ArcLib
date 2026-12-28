@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -80,6 +82,11 @@ public class BlocksCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<BlocksCondition> {
+
+        @Override
+        public void define(ArcFields<BlocksCondition> fields) {
+            fields.field("blocks", Type.BLOCK, v -> ArcFields.tagged(v.blockStates, v.blockTags)).list().picker("block", true);
+        }
 
         @Override
         public BlocksCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

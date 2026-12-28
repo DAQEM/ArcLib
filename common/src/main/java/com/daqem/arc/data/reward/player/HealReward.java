@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -46,6 +48,12 @@ public class HealReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<HealReward> {
+        @Override
+        public void define(ArcFields<HealReward> fields) {
+            fields.field("amount", Type.NUMBER_PROVIDER, v -> v.amount).optional(1.0);
+            fields.field("is_percentage", Type.BOOLEAN, v -> v.isPercentage).optional(false);
+        }
+
         @Override
         public HealReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new HealReward(

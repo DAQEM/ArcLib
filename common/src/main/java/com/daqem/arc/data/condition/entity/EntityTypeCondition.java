@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -43,6 +45,11 @@ public class EntityTypeCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<EntityTypeCondition> {
+
+        @Override
+        public void define(ArcFields<EntityTypeCondition> fields) {
+            fields.field("entity_type", Type.IDENTIFIER, v -> v.entityType).picker("entity_type", false);
+        }
 
         @Override
         public EntityTypeCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

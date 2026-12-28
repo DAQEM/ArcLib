@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.effect;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -50,6 +52,11 @@ public class EffectAmplifierAdditionReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<EffectAmplifierAdditionReward> {
+        @Override
+        public void define(ArcFields<EffectAmplifierAdditionReward> fields) {
+            fields.field("addition", Type.NUMBER_PROVIDER, v -> v.addition).optional(0);
+        }
+
         @Override
         public EffectAmplifierAdditionReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new EffectAmplifierAdditionReward(chance, priority, getNumberProvider(jsonObject, "addition", new ConstantNumberProvider(0)));

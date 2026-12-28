@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -44,6 +46,12 @@ public class EnchantItemReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<EnchantItemReward> {
+
+        @Override
+        public void define(ArcFields<EnchantItemReward> fields) {
+            fields.field("enchantments", Type.ENCHANTMENT, v -> v.enchantments).list().picker("enchantment", false);
+            fields.field("target", Type.ENUM, v -> v.itemTarget).choices(ArcItemTarget.class);
+        }
 
         @Override
         public EnchantItemReward fromJson(JsonObject jsonObject, double chance, int priority) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -45,6 +47,11 @@ public class DimensionCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<DimensionCondition> {
+
+        @Override
+        public void define(ArcFields<DimensionCondition> fields) {
+            fields.field("dimension", Type.IDENTIFIER, v -> v.dimension).picker("dimension", false);
+        }
 
         @Override
         public DimensionCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

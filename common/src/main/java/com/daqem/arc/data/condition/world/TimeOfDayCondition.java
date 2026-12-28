@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -60,6 +62,12 @@ public class TimeOfDayCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<TimeOfDayCondition> {
+
+        @Override
+        public void define(ArcFields<TimeOfDayCondition> fields) {
+            fields.field("min_time", Type.NUMBER_PROVIDER, v -> v.minTime).optional(0.0);
+            fields.field("max_time", Type.NUMBER_PROVIDER, v -> v.maxTime).optional(24000.0);
+        }
 
         @Override
         public TimeOfDayCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

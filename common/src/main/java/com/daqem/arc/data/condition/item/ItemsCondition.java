@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComponentMatchType;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
@@ -120,6 +122,12 @@ public class ItemsCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemsCondition> {
+
+        @Override
+        public void define(ArcFields<ItemsCondition> fields) {
+            fields.field("check_components", Type.ENUM, v -> v.componentMatchType).choices(ComponentMatchType.class).optional(ComponentMatchType.NONE);
+            fields.field("items", Type.ITEM, v -> ArcFields.tagged(v.items, v.itemTags)).list().picker("item", true);
+        }
 
         @Override
         public ItemsCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

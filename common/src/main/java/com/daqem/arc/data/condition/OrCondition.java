@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -48,6 +50,11 @@ public class OrCondition extends AbstractCondition {
 
     public abstract static class GroupSerializer<T extends OrCondition> implements IConditionSerializer<T> {
         protected abstract T create(boolean inverted, List<ICondition> conditions);
+
+        @Override
+        public void define(ArcFields<T> fields) {
+            fields.field("conditions", Type.CONDITION, v -> v.getConditions()).list();
+        }
 
         @Override
         @SuppressWarnings("unchecked")

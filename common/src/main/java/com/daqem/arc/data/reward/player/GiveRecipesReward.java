@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -41,6 +43,11 @@ public class GiveRecipesReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<GiveRecipesReward> {
+
+        @Override
+        public void define(ArcFields<GiveRecipesReward> fields) {
+            fields.field("recipes", Type.IDENTIFIER, v -> v.recipes).list().picker("recipe", false);
+        }
 
         @Override
         public GiveRecipesReward fromJson(JsonObject jsonObject, double chance, int priority) {

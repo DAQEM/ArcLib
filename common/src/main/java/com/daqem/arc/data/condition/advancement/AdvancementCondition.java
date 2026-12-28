@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.advancement;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.ICondition;
@@ -62,12 +64,19 @@ public class AdvancementCondition extends AbstractCondition {
     public static class Serializer implements IConditionSerializer<AdvancementCondition> {
 
         @Override
+        public void define(ArcFields<AdvancementCondition> fields) {
+            fields.field("id", Type.IDENTIFIER, v -> v.id).picker("advancement", false).optional();
+            fields.field("parent_id", Type.IDENTIFIER, v -> v.parentId).picker("advancement", false).optional();
+            fields.field("advancement_type", Type.ENUM, v -> v.type).choices(AdvancementType.class).optional();
+        }
+
+        @Override
         public AdvancementCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new AdvancementCondition(
                     inverted,
                     getOptionalIdentifier(jsonObject, "id"),
                     getOptionalIdentifier(jsonObject, "parent_id"),
-                    AdvancementType.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get("type")).result().orElse(new Pair<>(null, null)).getFirst()
+                    AdvancementType.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), jsonObject.get(jsonObject.has("advancement_type") ? "advancement_type" : "type")).result().orElse(new Pair<>(null, null)).getFirst()
             );
         }
 

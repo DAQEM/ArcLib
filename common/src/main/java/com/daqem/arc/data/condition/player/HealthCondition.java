@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -61,6 +63,13 @@ public class HealthCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<HealthCondition> {
+        @Override
+        public void define(ArcFields<HealthCondition> fields) {
+            fields.field("health", Type.NUMBER_PROVIDER, v -> v.health).optional(0.0);
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+            fields.field("is_percentage", Type.BOOLEAN, v -> v.isPercentage).optional(false);
+        }
+
         @Override
         public HealthCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new HealthCondition(

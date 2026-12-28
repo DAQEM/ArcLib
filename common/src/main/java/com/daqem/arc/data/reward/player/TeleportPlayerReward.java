@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -51,6 +53,11 @@ public class TeleportPlayerReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<TeleportPlayerReward> {
+        @Override
+        public void define(ArcFields<TeleportPlayerReward> fields) {
+            fields.field("radius", Type.NUMBER_PROVIDER, v -> v.radius).optional(0);
+        }
+
         @Override
         public TeleportPlayerReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new TeleportPlayerReward(chance, priority, getNumberProvider(jsonObject, "radius", new ConstantNumberProvider(0)));

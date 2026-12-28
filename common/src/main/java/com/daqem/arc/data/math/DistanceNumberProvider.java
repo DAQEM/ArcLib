@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -60,6 +62,13 @@ public class DistanceNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<DistanceNumberProvider> {
+        @Override
+        public void define(ArcFields<DistanceNumberProvider> fields) {
+            fields.field("from", Type.ENUM, v -> v.from).choices(ArcPositionTarget.class).optional(ArcPositionTarget.PLAYER);
+            fields.field("to", Type.ENUM, v -> v.to).choices(ArcPositionTarget.class).optional(ArcPositionTarget.ENTITY);
+            fields.field("ignore_y", Type.BOOLEAN, v -> v.ignoreY).optional(false);
+        }
+
         @Override
         public DistanceNumberProvider fromJson(JsonObject jsonObject) {
             return new DistanceNumberProvider(

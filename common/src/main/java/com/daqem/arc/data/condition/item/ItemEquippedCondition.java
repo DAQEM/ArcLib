@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.ComponentMatchType;
 import com.daqem.arc.api.condition.AbstractCondition;
@@ -106,6 +108,15 @@ public class ItemEquippedCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemEquippedCondition> {
+
+        @Override
+        public void define(ArcFields<ItemEquippedCondition> fields) {
+            fields.field("item", Type.ITEM, v -> v.itemStackTemplate).picker("item", false);
+            fields.field("check_components", Type.ENUM, v -> v.componentMatchType).choices(ComponentMatchType.class).optional(ComponentMatchType.EXACT);
+            fields.field("check_count", Type.BOOLEAN, v -> v.checkCount).derived("item.count > 1");
+            fields.field("count", Type.NUMBER_PROVIDER, v -> v.count).derived("item.count");
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.GREATER_THAN_OR_EQUAL);
+        }
 
         @Override
         public ItemEquippedCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

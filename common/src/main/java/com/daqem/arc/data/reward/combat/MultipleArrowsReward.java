@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.combat;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -133,6 +135,11 @@ public class MultipleArrowsReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<MultipleArrowsReward> {
+
+        @Override
+        public void define(ArcFields<MultipleArrowsReward> fields) {
+            fields.field("amount", Type.NUMBER_PROVIDER, v -> v.amount).optional(1.0);
+        }
 
         @Override
         public MultipleArrowsReward fromJson(JsonObject jsonObject, double chance, int priority) {

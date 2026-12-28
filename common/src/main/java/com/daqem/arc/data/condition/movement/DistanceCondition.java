@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.movement;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -65,6 +67,11 @@ public class DistanceCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<DistanceCondition> {
+
+        @Override
+        public void define(ArcFields<DistanceCondition> fields) {
+            fields.field("distance_in_blocks", Type.NUMBER_PROVIDER, v -> v.distanceInBlocks).optional(1.0);
+        }
 
         @Override
         public DistanceCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

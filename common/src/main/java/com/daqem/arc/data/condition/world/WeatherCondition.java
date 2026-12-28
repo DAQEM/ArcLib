@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -41,6 +43,11 @@ public class WeatherCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<WeatherCondition> {
+
+        @Override
+        public void define(ArcFields<WeatherCondition> fields) {
+            fields.field("weather", Type.ENUM, v -> v.weatherType).choices(ArcWeatherType.class);
+        }
 
         @Override
         public WeatherCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

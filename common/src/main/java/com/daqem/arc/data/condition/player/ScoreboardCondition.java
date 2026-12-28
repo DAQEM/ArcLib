@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -72,6 +74,13 @@ public class ScoreboardCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ScoreboardCondition> {
+
+        @Override
+        public void define(ArcFields<ScoreboardCondition> fields) {
+            fields.field("objective", Type.STRING, v -> v.objective);
+            fields.field("min", Type.NUMBER_PROVIDER, v -> v.min).optional(Integer.MIN_VALUE);
+            fields.field("max", Type.NUMBER_PROVIDER, v -> v.max).optional(Integer.MAX_VALUE);
+        }
 
         @Override
         public ScoreboardCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

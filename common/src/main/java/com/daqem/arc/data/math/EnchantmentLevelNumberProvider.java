@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -64,6 +66,12 @@ public class EnchantmentLevelNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<EnchantmentLevelNumberProvider> {
+        @Override
+        public void define(ArcFields<EnchantmentLevelNumberProvider> fields) {
+            fields.field("enchantment", Type.IDENTIFIER, v -> v.enchantmentId).picker("enchantment", false);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcItemTarget.class).optional(ArcItemTarget.ACTION);
+        }
+
         @Override
         public EnchantmentLevelNumberProvider fromJson(JsonObject jsonObject) {
             return new EnchantmentLevelNumberProvider(
