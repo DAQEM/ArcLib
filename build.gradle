@@ -6,3 +6,13 @@ plugins {
     // see https://modmuss50.github.io/mod-publish-plugin/ for new versions
     id "me.modmuss50.mod-publish-plugin" version "2.1.1"
 }
+
+// Resolve only explicitly selected Questlines development builds from Maven Local.
+subprojects {
+    if (knot_version.contains('-questlines.')) {
+        repositories.exclusiveContent {
+            forRepository { project.repositories.mavenLocal() }
+            filter { includeGroup('com.daqem.knot') }
+        }
+    }
+}

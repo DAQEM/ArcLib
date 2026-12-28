@@ -54,6 +54,7 @@ public class Arc {
         ItemEvents.registerEvents();
         MovementEvents.registerEvents();
         PlayerEvents.registerEvents();
+        PlayerChangeEvents.registerEvents();
     }
 
     @SuppressWarnings("unused")

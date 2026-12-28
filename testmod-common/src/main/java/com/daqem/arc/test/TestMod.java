@@ -14,6 +14,14 @@ public class TestMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static void init() {
+        ChangeProbe.TYPE.getIdentifier();
+        Knot.Events.Server.COMMAND_REGISTER.register((dispatcher, registry, selection) -> {
+            dispatcher.register(Commands.literal("arc_probe").executes(context -> {
+                ChangeProbe.start(context.getSource().getPlayerOrException());
+                return 1;
+            }));
+            dispatcher.register(Commands.literal("arc_probe_result").executes(context -> ChangeProbe.finish()));
+        });
         Knot.Events.Server.COMMAND_REGISTER.register((dispatcher, registry, selection) ->
                 dispatcher.register(Commands.literal("arc_checks").executes(context -> {
                     try {
