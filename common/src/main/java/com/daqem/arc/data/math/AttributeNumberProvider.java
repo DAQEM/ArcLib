@@ -9,7 +9,6 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -33,8 +32,8 @@ public class AttributeNumberProvider implements INumberProvider {
         Entity entity = target.getEntity(actionData);
         if (entity instanceof LivingEntity livingEntity) {
             Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(attributeId);
-            if (attribute != null && livingEntity.getAttributes().hasAttribute(Holder.direct(attribute))) {
-                return livingEntity.getAttributeValue(Holder.direct(attribute));
+            if (attribute != null && livingEntity.getAttributes().hasAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute))) {
+                return livingEntity.getAttributeValue(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
             }
         }
         return 0.0;

@@ -421,7 +421,7 @@ public interface ArcSerializer {
 
         if (element.isJsonPrimitive()) {
             MobEffect mobEffect = getMobEffect(jsonObject, key);
-            return new MobEffectInstance(Holder.direct(mobEffect), 200, 0, false, true);
+            return new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), 200, 0, false, true);
         }
 
         return MobEffectInstance.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()
