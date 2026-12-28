@@ -12,6 +12,12 @@ import com.daqem.arc.api.player.holder.PlayerActionHolder;
 import com.daqem.arc.data.ActionHolderManager;
 import com.daqem.arc.data.ActionManager;
 import com.google.gson.JsonObject;
+import com.daqem.arc.data.reward.item.RemoveItemReward;
+import com.daqem.arc.data.reward.experience.RemoveXpReward;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
 import com.daqem.arc.api.definition.ArcCodecs;
 import com.daqem.arc.api.action.IActionSerializer;
 import com.mojang.serialization.JsonOps;
@@ -32,6 +38,47 @@ final class ArcChecks {
         check(definitions.size() > 150, "incomplete Arc registry");
         check(ArcCodecs.NUMBER_PROVIDER.parse(ops, new JsonObject()).error().isPresent(), "invalid provider accepted");
         var loaded = ActionHolderManager.getInstance().getActions();
+        var example = ArcCodecs.action(TestMod.getId("state")).parse(ops, GsonHelper.parse("""
+                {
+                  "type":"arc:on_jump", "holder":{"type":"arc:player","id":"arc:player"},
+                  "conditions":[
+                    {"type":"arc:and", "conditions":[
+                      {"type":"arc:in_area","x":0,"y":4,"z":0,"radius":8},
+                      {"type":"arc:stat","stat":"minecraft:jump","value":0},
+                      {"type":"arc:biome","biomes":["#minecraft:is_overworld"]},
+                      {"type":"arc:has_advancement","id":"minecraft:story/root"}
+                    ]},
+                    {"type":"arc:item_in_inventory","items":["#minecraft:logs","minecraft:oak_log"],"count":3},
+                    {"type":"arc:item_in_inventory","item":"minecraft:stone"}
+                  ],
+                  "rewards":[
+                    {"type":"arc:remove_item","items":["#minecraft:logs"],"amount":3},
+                    {"type":"arc:remove_xp","amount":{"type":"arc:calculate","base":1,
+                      "modifiers":[{"operator":"add","value":1}]}}
+                  ]
+                }
+                """)).getOrThrow();
+        loaded.add(example);
+        var dataForChecks = new ActionDataBuilder(player, IActionType.JUMP).build();
+        var serverPlayer = (ServerPlayer) player;
+        var inventory = serverPlayer.getInventory();
+        var original = inventory.getItem(0);
+        inventory.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        var remove = (RemoveItemReward) example.getRewards().getFirst();
+        check(!remove.tryRemove(dataForChecks) && inventory.getItem(0).getCount() == 2, "partial removal");
+        check(!example.getConditions().get(1).isMet(dataForChecks), "double-counted tag and id");
+        inventory.setItem(0, new ItemStack(Items.OAK_LOG, 4));
+        check(example.getConditions().get(1).isMet(dataForChecks), "missing tag match");
+        check(remove.tryRemove(dataForChecks) && inventory.getItem(0).getCount() == 1, "wrong removal");
+        inventory.setItem(0, original);
+        var xp = (RemoveXpReward) example.getRewards().getLast();
+        long points = RemoveXpReward.points(serverPlayer);
+        serverPlayer.giveExperiencePoints(2);
+        check(xp.tryRemove(dataForChecks) && RemoveXpReward.points(serverPlayer) == points, "wrong XP");
+        var checks = ConditionEvaluator.check(dataForChecks, example.getConditions().getFirst()).children();
+        check(checks.get(0).passed() && checks.get(1).passed() && checks.get(2).passed(), "area/stat/biome " + checks);
+        check(checks.get(3).passed(), "persistent advancement");
+
         check(loaded.size() >= 45, "missing datapack fixtures");
         for (var loadedAction : loaded) {
             var codec = ArcCodecs.action(loadedAction.getIdentifier());

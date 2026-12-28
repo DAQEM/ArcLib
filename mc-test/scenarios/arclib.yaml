@@ -14,6 +14,7 @@ setup:
 cases:
   - name: api_checks
     steps:
+      - server.run_command: { command: "advancement grant alice only minecraft:story/root" }
       - server.run_command: { command: "arc_checks", as_player: alice, save_as: r }
       - assert: { expr: "r.success == true && r.result == 1", message: "${r.output}" }
   - name: command_opens_action_screen_and_pages

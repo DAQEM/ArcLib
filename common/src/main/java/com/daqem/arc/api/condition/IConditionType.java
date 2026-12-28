@@ -4,6 +4,7 @@ import com.daqem.arc.Arc;
 import com.daqem.arc.data.condition.OrCondition;
 import com.daqem.arc.data.condition.AndCondition;
 import com.daqem.arc.data.condition.advancement.AdvancementCondition;
+import com.daqem.arc.data.condition.advancement.HasAdvancementCondition;
 import com.daqem.arc.data.condition.block.*;
 import com.daqem.arc.data.condition.combat.CriticalHitCondition;
 import com.daqem.arc.data.condition.combat.DamageSourceCondition;
@@ -26,6 +27,9 @@ import net.minecraft.resources.Identifier;
 
 public interface IConditionType<T extends ICondition> {
 
+    IConditionType<HasAdvancementCondition> HAS_ADVANCEMENT = register(Arc.API.getId("has_advancement"), new HasAdvancementCondition.Serializer());
+    IConditionType<StatCondition> STAT = register(Arc.API.getId("stat"), new StatCondition.Serializer());
+    IConditionType<InAreaCondition> IN_AREA = register(Arc.API.getId("in_area"), new InAreaCondition.Serializer());
     IConditionType<AndCondition> AND = register(Arc.API.getId("and"), new AndCondition.Serializer());
     IConditionType<OrCondition> OR = register(Arc.API.getId("or"), new OrCondition.Serializer());
 

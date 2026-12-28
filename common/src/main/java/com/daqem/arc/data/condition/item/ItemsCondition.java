@@ -62,9 +62,17 @@ public class ItemsCondition extends AbstractCondition {
             }
         }
 
+        return matches(actionStack, true);
+    }
+
+    /** Inventory callers compare the aggregate count, never individual stack sizes. */
+    public boolean matches(ItemStack actionStack, boolean compareStackSize) {
+        if (actionStack.isEmpty()) return false;
         // 1. Check explicit items (with components)
         for (ArcItemStack arcStack : items) {
-            if (arcStack.matches(actionStack, componentMatchType)) {
+            if (compareStackSize ? arcStack.matches(actionStack, componentMatchType)
+                    : ItemStack.isSameItem(arcStack.getItemStack(), actionStack)
+                    && componentMatchType.matches(arcStack.getItemStack(), actionStack)) {
                 return true;
             }
         }
