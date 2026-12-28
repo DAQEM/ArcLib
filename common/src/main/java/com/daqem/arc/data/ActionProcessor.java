@@ -29,6 +29,10 @@ public class ActionProcessor {
             return new ActionResult();
         }
 
+        return process(action, actionData, sourceActionHolder);
+    }
+
+    ActionResult process(IAction action, ActionData actionData, IActionHolder sourceActionHolder) {
         actionData.setSourceActionHolder(sourceActionHolder);
 
         ActionResult result = new ActionResult();

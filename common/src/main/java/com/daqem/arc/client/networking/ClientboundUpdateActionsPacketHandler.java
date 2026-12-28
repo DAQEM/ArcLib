@@ -10,7 +10,7 @@ public class ClientboundUpdateActionsPacketHandler {
 
     public static void handle(@NotNull ClientboundUpdateActionsPacket packet, ClientboundContext clientboundContext) {
         if (!Minecraft.getInstance().isLocalServer()) {
-            ActionHolderManager.getInstance().registerActions(packet.actions());
+            ActionHolderManager.getInstance().reloadActions(packet.actions());
         }
     }
 }

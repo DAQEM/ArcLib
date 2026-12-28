@@ -1,5 +1,6 @@
 package com.daqem.arc.api.player;
 
+import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -7,6 +8,11 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public interface ArcPlayer {
+
+    /** Mixins retain one index per player. Custom adapters may do the same. */
+    default ActionIndex arc$actionIndex() {
+        return new ActionIndex();
+    }
 
     List<IActionHolder> arc$getActionHolders();
 

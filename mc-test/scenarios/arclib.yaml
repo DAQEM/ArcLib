@@ -12,6 +12,10 @@ setup:
   # Wait for the "chat messages can't be verified" toast to leave the screenshots.
   - client.alice.wait_ticks: { ticks: 240 }
 cases:
+  - name: api_checks
+    steps:
+      - server.run_command: { command: "arc_checks", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true && r.result == 1", message: "${r.output}" }
   - name: command_opens_action_screen_and_pages
     steps:
       - server.run_command: { command: "arc screen action test:feather_on_jump", as_player: alice, save_as: r }

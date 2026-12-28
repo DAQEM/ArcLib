@@ -1,5 +1,6 @@
 package com.daqem.arc.api.action.holder;
 
+import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.IAction;
 import net.minecraft.resources.Identifier;
 
@@ -11,7 +12,20 @@ import java.util.Map;
 public abstract class AbstractActionHolder implements IActionHolder {
 
     protected final Identifier location;
-    // Made this a maps, so we don't get duplicate actions.
+    private final java.util.Set<ActionIndex> watchers =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    @Override
+    public boolean watchActions(ActionIndex index) {
+        watchers.add(index);
+        return true;
+    }
+
+    protected final void actionsChanged() {
+        watchers.forEach(ActionIndex::invalidate);
+        watchers.clear();
+    }
+
     protected final Map<Identifier, IAction> actions = new HashMap<>();
 
     public AbstractActionHolder(Identifier location) {
@@ -35,6 +49,7 @@ public abstract class AbstractActionHolder implements IActionHolder {
 
     @Override
     public void addAction(IAction action) {
+        actionsChanged();
         this.actions.put(action.getIdentifier(), action);
     }
 
@@ -45,11 +60,13 @@ public abstract class AbstractActionHolder implements IActionHolder {
 
     @Override
     public void removeAction(IAction action) {
+        actionsChanged();
         this.actions.remove(action.getIdentifier());
     }
 
     @Override
     public void clearActions() {
+        actionsChanged();
         this.actions.clear();
     }
 }
