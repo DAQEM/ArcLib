@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
+## [Unreleased]
+
+### Added
+- Registry-aware codecs and field metadata for actions, conditions, rewards and number providers. The [integration guide](DEFINITIONS.md) covers inline definitions, form generation and third-party registration.
+- Condition descriptions with icons, tag expansion, diagnostic evaluation and the operator command `/arc explain <action>`.
+- Dynamic actions that survive reload, removable subscriptions and team or server holder routing.
+- AND groups, persistent advancement progress, statistics, area checks, biome tags, inventory alternatives, and item and experience removal.
+- Server actions for inventory, statistic and experience changes and for biome and structure entry. These require the Knot build with `PlayerChanges`.
+- Game tests for definition and packet round trips, condition previews, shared dispatch, payment checks, reloads and indexed lookup performance.
+
+### Changed
+- Dispatch now uses per-player action buckets and invalidates them on membership, action and reload changes. Legacy holders without change notifications remain uncached.
+- Existing JSON and packet formats remain supported. New multi-item inventory conditions use an extended payload. Both endpoints need updated ArcLib for the new features.
+- Resolved effect and attribute holders through their registries and preserved block property order during round trips.
+
 ## [23.2.0] - 2026-12-13
 
 ### Added

@@ -17,6 +17,8 @@ cases:
       - server.run_command: { command: "advancement grant alice only minecraft:story/root" }
       - server.run_command: { command: "arc_checks", as_player: alice, save_as: r }
       - assert: { expr: "r.success == true && r.result == 1", message: "${r.output}" }
+      - server.run_command: { command: "arc explain test:diamond_ore_on_strip_dark_oak", as_player: alice, save_as: explanation }
+      - assert: { expr: "explanation.success == true && explanation.result == 1", message: "${explanation.output}" }
   - name: player_changes_and_reload
     steps:
       - server.run_command: { command: "arc_probe", as_player: alice }
