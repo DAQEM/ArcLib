@@ -33,6 +33,7 @@ final class ArcChecks {
 
     static void run(ArcPlayer player) throws Exception {
         var registry = player.arc$getLevel().registryAccess();
+        DefinitionChecks.run(registry);
         var ops = registry.createSerializationContext(JsonOps.INSTANCE);
         var definitions = ArcCodecs.definitions(TestMod.getId("example"));
         check(definitions.size() > 150, "incomplete Arc registry");

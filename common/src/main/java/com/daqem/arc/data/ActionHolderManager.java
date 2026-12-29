@@ -32,8 +32,9 @@ public class ActionHolderManager implements IArcRegistryAccessor {
 
     public void registerActionHolders(List<IActionHolder> actionHolders) {
         for (IActionHolder actionHolder : actionHolders) {
-            this.actionHolders.computeIfAbsent(actionHolder.getType(), mapFunc -> new ConcurrentHashMap<>())
+            IActionHolder previous = this.actionHolders.computeIfAbsent(actionHolder.getType(), mapFunc -> new ConcurrentHashMap<>())
                     .put(actionHolder.getIdentifier(), actionHolder);
+            if (previous != null && previous != actionHolder) previous.clearActions();
 
             List<IAction> actionsForHolder = getActionsForHolder(actionHolder);
             actionHolder.clearActions();
@@ -118,6 +119,10 @@ public class ActionHolderManager implements IArcRegistryAccessor {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toList());
+    }
+
+    public Optional<IActionHolder> getActionHolder(IActionHolderType<?> type, Identifier location) {
+        return Optional.ofNullable(actionHolders.getOrDefault(type, Map.of()).get(location));
     }
 
     public Optional<IActionHolder> getActionHolder(Identifier location) {

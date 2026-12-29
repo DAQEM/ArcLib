@@ -41,18 +41,12 @@ public class DistanceCondition extends AbstractCondition {
 
             double lastAccountedDistanceCm = accessor.arc$getActionLastMetDistances().getOrDefault(this, 0.0);
             double requiredDistanceInCm = resolvedDistance * 100.0;
-            boolean hasMetCondition = false;
-
-            while (totalDistanceMovedInCm - lastAccountedDistanceCm >= requiredDistanceInCm) {
-                hasMetCondition = true;
-                lastAccountedDistanceCm += requiredDistanceInCm;
+            double remaining = totalDistanceMovedInCm - lastAccountedDistanceCm;
+            if (!(remaining >= requiredDistanceInCm) || !Double.isFinite(remaining)) return false;
+            if (!actionData.isPreview()) {
+                accessor.arc$setActionLastMetDistance(this, totalDistanceMovedInCm - remaining % requiredDistanceInCm);
             }
-
-            if (hasMetCondition && !actionData.isPreview()) {
-                accessor.arc$setActionLastMetDistance(this, lastAccountedDistanceCm);
-            }
-
-            return hasMetCondition;
+            return true;
         }
         return false;
     }
