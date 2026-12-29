@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.experience;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -52,6 +54,12 @@ public class ExpDropCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ExpDropCondition> {
+        @Override
+        public void define(ArcFields<ExpDropCondition> fields) {
+            fields.field("min", Type.NUMBER_PROVIDER, v -> v.min).optional(Integer.MIN_VALUE);
+            fields.field("max", Type.NUMBER_PROVIDER, v -> v.max).optional(Integer.MAX_VALUE);
+        }
+
         @Override
         public ExpDropCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new ExpDropCondition(

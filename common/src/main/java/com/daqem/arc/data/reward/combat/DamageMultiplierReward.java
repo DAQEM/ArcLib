@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.combat;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -41,6 +43,11 @@ public class DamageMultiplierReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<DamageMultiplierReward> {
+        @Override
+        public void define(ArcFields<DamageMultiplierReward> fields) {
+            fields.field("multiplier", Type.NUMBER_PROVIDER, v -> v.multiplier).optional(1.0);
+        }
+
         @Override
         public DamageMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new DamageMultiplierReward(chance, priority, getNumberProvider(jsonObject, "multiplier", new ConstantNumberProvider(1.0)));

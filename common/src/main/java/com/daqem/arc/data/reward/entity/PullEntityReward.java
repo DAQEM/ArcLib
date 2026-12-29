@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -52,6 +54,11 @@ public class PullEntityReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<PullEntityReward> {
+
+        @Override
+        public void define(ArcFields<PullEntityReward> fields) {
+            fields.field("force", Type.NUMBER_PROVIDER, v -> v.force).optional(1.0);
+        }
 
         @Override
         public PullEntityReward fromJson(JsonObject jsonObject, double chance, int priority) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -7,7 +9,6 @@ import com.daqem.arc.api.math.INumberProviderType;
 import com.daqem.arc.data.ActionData;
 import com.daqem.arc.model.target.ArcEntityTarget;
 import com.google.gson.JsonObject;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -31,8 +32,8 @@ public class AttributeNumberProvider implements INumberProvider {
         Entity entity = target.getEntity(actionData);
         if (entity instanceof LivingEntity livingEntity) {
             Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(attributeId);
-            if (attribute != null && livingEntity.getAttributes().hasAttribute(Holder.direct(attribute))) {
-                return livingEntity.getAttributeValue(Holder.direct(attribute));
+            if (attribute != null && livingEntity.getAttributes().hasAttribute(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute))) {
+                return livingEntity.getAttributeValue(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
             }
         }
         return 0.0;
@@ -57,6 +58,12 @@ public class AttributeNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<AttributeNumberProvider> {
+        @Override
+        public void define(ArcFields<AttributeNumberProvider> fields) {
+            fields.field("attribute", Type.IDENTIFIER, v -> v.attributeId).picker("attribute", false);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcEntityTarget.class).optional(ArcEntityTarget.PLAYER);
+        }
+
         @Override
         public AttributeNumberProvider fromJson(JsonObject jsonObject) {
             return new AttributeNumberProvider(

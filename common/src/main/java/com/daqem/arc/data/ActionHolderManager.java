@@ -2,6 +2,7 @@ package com.daqem.arc.data;
 
 import com.daqem.arc.api.IArcRegistryAccessor;
 import com.daqem.arc.api.action.IAction;
+import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.holder.IActionHolderType;
 import net.minecraft.resources.Identifier;
@@ -18,22 +19,22 @@ public class ActionHolderManager implements IArcRegistryAccessor {
     private final Map<IActionHolderType<?>, Map<Identifier, IAction>> actions = new ConcurrentHashMap<>();
     private final Map<IActionHolderType<?>, Map<Identifier, IActionHolder>> actionHolders = new ConcurrentHashMap<>();
 
-    private static ActionHolderManager instance;
+    private final Map<Identifier, IAction> dynamic = new ConcurrentHashMap<>();
+    private final Map<Identifier, IAction> files = new ConcurrentHashMap<>();
+    private static final ActionHolderManager INSTANCE = new ActionHolderManager();
 
     private ActionHolderManager() {
     }
 
     public static ActionHolderManager getInstance() {
-        if (instance == null) {
-            instance = new ActionHolderManager();
-        }
-        return instance;
+        return INSTANCE;
     }
 
     public void registerActionHolders(List<IActionHolder> actionHolders) {
         for (IActionHolder actionHolder : actionHolders) {
-            this.actionHolders.computeIfAbsent(actionHolder.getType(), mapFunc -> new ConcurrentHashMap<>())
+            IActionHolder previous = this.actionHolders.computeIfAbsent(actionHolder.getType(), mapFunc -> new ConcurrentHashMap<>())
                     .put(actionHolder.getIdentifier(), actionHolder);
+            if (previous != null && previous != actionHolder) previous.clearActions();
 
             List<IAction> actionsForHolder = getActionsForHolder(actionHolder);
             actionHolder.clearActions();
@@ -43,23 +44,71 @@ public class ActionHolderManager implements IArcRegistryAccessor {
 
     public void registerActions(List<IAction> actions) {
         for (IAction action : actions) {
-            this.actions.computeIfAbsent(action.getActionHolderType(), mapFunc -> new ConcurrentHashMap<>())
-                    .put(action.getIdentifier(), action);
+            files.put(action.getIdentifier(), action);
+            if (!dynamic.containsKey(action.getIdentifier())) replace(action);
         }
+    }
 
-        mapActionsByTheirHolders(actions).forEach((location, actionHolderActions) ->
-                getActionHolder(location).ifPresent(holder -> {
-                    holder.clearActions();
-                    holder.addActions(actionHolderActions);
-                })
-        );
+    /** Game thread. A dynamic id shadows a pack definition until removed, including across reloads. */
+    public void registerDynamic(IAction action) {
+        dynamic.put(action.getIdentifier(), action);
+        replace(action);
+    }
+
+    public boolean removeDynamic(Identifier id) {
+        IAction old = dynamic.remove(id);
+        if (old == null) return false;
+        detach(old);
+        IAction file = files.get(id);
+        if (file != null) replace(file);
+        return true;
+    }
+
+    private Optional<IActionHolder> owner(IAction action) {
+        return Optional.ofNullable(actionHolders.getOrDefault(action.getActionHolderType(), Map.of())
+                .get(action.getActionHolderLocation()));
+    }
+
+    private void detach(IAction old) {
+        actions.get(old.getActionHolderType()).remove(old.getIdentifier());
+        owner(old).ifPresent(holder -> holder.removeAction(old));
+    }
+
+    private void replace(IAction action) {
+        getAction(action.getIdentifier()).ifPresent(this::detach);
+        actions.computeIfAbsent(action.getActionHolderType(), ignored -> new ConcurrentHashMap<>())
+                .put(action.getIdentifier(), action);
+        owner(action).ifPresent(holder -> holder.addAction(action));
+    }
+
+    public void reloadActions(List<IAction> loaded) {
+        clearEffective();
+        registerActions(loaded);
+        dynamic.values().forEach(this::replace);
+    }
+
+    public void unregisterHolder(IActionHolder holder) {
+        var registered = actionHolders.get(holder.getType());
+        if (registered != null && registered.remove(holder.getIdentifier(), holder)) {
+            holder.clearActions();
+            ActionIndex.invalidateAll();
+        }
     }
 
     public void clearAllActionHoldersForType(IActionHolderType<?> type) {
-        actionHolders.remove(type);
+        var removed = actionHolders.remove(type);
+        if (removed != null) removed.values().forEach(IActionHolder::clearActions);
+        ActionIndex.invalidateAll();
     }
 
     public void clearAllActions() {
+        dynamic.clear();
+        clearEffective();
+    }
+
+    private void clearEffective() {
+        ActionIndex.invalidateAll();
+        files.clear();
         actions.clear();
         actionHolders.values().forEach(holderMap -> holderMap.values().forEach(IActionHolder::clearActions));
     }
@@ -72,8 +121,8 @@ public class ActionHolderManager implements IArcRegistryAccessor {
                 .collect(Collectors.toList());
     }
 
-    private Map<Identifier, List<IAction>> mapActionsByTheirHolders(List<IAction> actions) {
-        return actions.stream().collect(Collectors.groupingBy(IAction::getActionHolderLocation));
+    public Optional<IActionHolder> getActionHolder(IActionHolderType<?> type, Identifier location) {
+        return Optional.ofNullable(actionHolders.getOrDefault(type, Map.of()).get(location));
     }
 
     public Optional<IActionHolder> getActionHolder(Identifier location) {

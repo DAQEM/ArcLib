@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -40,6 +42,11 @@ public class BlockDataNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<BlockDataNumberProvider> {
+
+        @Override
+        public void define(ArcFields<BlockDataNumberProvider> fields) {
+            fields.field("property", Type.ENUM, v -> v.property).choices(BlockDataProperty.class).optional(BlockDataProperty.HARDNESS);
+        }
 
         @Override
         public BlockDataNumberProvider fromJson(JsonObject jsonObject) {

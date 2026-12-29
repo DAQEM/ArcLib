@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComponentMatchType;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
@@ -18,7 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -44,6 +46,11 @@ public class ItemsCondition extends AbstractCondition {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack getIcon() {
+        return items.isEmpty() ? net.minecraft.world.item.Items.CHEST.getDefaultInstance() : items.getFirst().getItemStack().copy();
+    }
+
+    @Override
     public boolean isMet(ActionData actionData) {
         ItemStack actionStack = actionData.getData(IActionDataType.ITEM_STACK);
         if (actionStack == null) {
@@ -55,9 +62,17 @@ public class ItemsCondition extends AbstractCondition {
             }
         }
 
+        return matches(actionStack, true);
+    }
+
+    /** Inventory callers compare the aggregate count, never individual stack sizes. */
+    public boolean matches(ItemStack actionStack, boolean compareStackSize) {
+        if (actionStack.isEmpty()) return false;
         // 1. Check explicit items (with components)
         for (ArcItemStack arcStack : items) {
-            if (arcStack.matches(actionStack, componentMatchType)) {
+            if (compareStackSize ? arcStack.matches(actionStack, componentMatchType)
+                    : ItemStack.isSameItem(arcStack.getItemStack(), actionStack)
+                    && componentMatchType.matches(arcStack.getItemStack(), actionStack)) {
                 return true;
             }
         }
@@ -77,14 +92,22 @@ public class ItemsCondition extends AbstractCondition {
         return IConditionType.ITEMS;
     }
 
+    public Component alternativesText() {
+        List<Component> names = new ArrayList<>();
+        items.forEach(item -> names.add(item.getItemStack().getHoverName()));
+        itemTags.forEach(tag -> names.add(Component.literal("#" + tag.location())));
+        return names.isEmpty() ? Component.translatable("arc.list.empty") : ComponentUtils.formatList(names, Component.literal(", "));
+    }
+
     @Override
     public Component getDescription() {
-        return getDescription(items.stream().map(arcItemStack -> arcItemStack.getItemStack().getDisplayName()).reduce(
-                (a, b) -> ((MutableComponent) a).append(", ").append(b)
-        ).orElse(Component.literal("No Items")
-        ), itemTags.stream().map(TagKey::location).map(Identifier::toString).reduce(
-                (a, b) -> a + ", " + b
-        ).orElse("No Item Tags"));
+        return getDescription(alternativesText());
+    }
+
+    @Override
+    public List<ItemStack> getIcons(RegistryAccess registries) {
+        var icons = getItemStacks(registries).stream().map(ItemStack::copy).toList();
+        return icons.isEmpty() ? super.getIcons(registries) : icons;
     }
 
     public List<ItemStack> getItemStacks(RegistryAccess registryAccess) {
@@ -115,6 +138,12 @@ public class ItemsCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemsCondition> {
+
+        @Override
+        public void define(ArcFields<ItemsCondition> fields) {
+            fields.field("check_components", Type.ENUM, v -> v.componentMatchType).choices(ComponentMatchType.class).optional(ComponentMatchType.NONE);
+            fields.field("items", Type.ITEM, v -> ArcFields.tagged(v.items, v.itemTags)).list().picker("item", true);
+        }
 
         @Override
         public ItemsCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

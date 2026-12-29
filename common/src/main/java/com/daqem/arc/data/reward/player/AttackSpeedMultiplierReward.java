@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -39,6 +41,11 @@ public class AttackSpeedMultiplierReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<AttackSpeedMultiplierReward> {
+
+        @Override
+        public void define(ArcFields<AttackSpeedMultiplierReward> fields) {
+            fields.field("multiplier", Type.NUMBER, v -> v.multiplier);
+        }
 
         @Override
         public AttackSpeedMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {

@@ -13,7 +13,6 @@ import com.daqem.arc.networking.ClientboundUpdateActionsPacket;
 import com.daqem.knot.Knot;
 import com.daqem.knot.events.EventPriority;
 import com.daqem.knot.events.EventResult;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 
@@ -330,9 +329,11 @@ public class PlayerEvents {
         Knot.Events.Server.RELOAD_SYNC_PLAYERS.register((playerList, players) -> {
             for (ServerPlayer player : players) {
                 if (player instanceof ArcServerPlayer arcServerPlayer) {
-                    List<Identifier> actionHolderLocations = arcServerPlayer.arc$getActionHolders().stream().map(IActionHolder::getIdentifier).toList();
+                    var manager = ActionHolderManager.getInstance();
+                    List<IActionHolder> actionHolders = arcServerPlayer.arc$getActionHolders().stream()
+                            .map(holder -> manager.getActionHolder(holder.getType(), holder.getIdentifier()).orElse(holder))
+                            .toList();
                     arcServerPlayer.arc$clearActionHolders();
-                    List<IActionHolder> actionHolders = ActionHolderManager.getInstance().getActionHolders(actionHolderLocations);
                     arcServerPlayer.arc$getActionLastMetDistances().clear();
                     arcServerPlayer.arc$addActionHolders(actionHolders);
                 }

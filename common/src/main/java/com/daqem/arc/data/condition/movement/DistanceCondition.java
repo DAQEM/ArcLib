@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.movement;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -39,18 +41,12 @@ public class DistanceCondition extends AbstractCondition {
 
             double lastAccountedDistanceCm = accessor.arc$getActionLastMetDistances().getOrDefault(this, 0.0);
             double requiredDistanceInCm = resolvedDistance * 100.0;
-            boolean hasMetCondition = false;
-
-            while (totalDistanceMovedInCm - lastAccountedDistanceCm >= requiredDistanceInCm) {
-                hasMetCondition = true;
-                lastAccountedDistanceCm += requiredDistanceInCm;
+            double remaining = totalDistanceMovedInCm - lastAccountedDistanceCm;
+            if (!(remaining >= requiredDistanceInCm) || !Double.isFinite(remaining)) return false;
+            if (!actionData.isPreview()) {
+                accessor.arc$setActionLastMetDistance(this, totalDistanceMovedInCm - remaining % requiredDistanceInCm);
             }
-
-            if (hasMetCondition) {
-                accessor.arc$setActionLastMetDistance(this, lastAccountedDistanceCm);
-            }
-
-            return hasMetCondition;
+            return true;
         }
         return false;
     }
@@ -65,6 +61,11 @@ public class DistanceCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<DistanceCondition> {
+
+        @Override
+        public void define(ArcFields<DistanceCondition> fields) {
+            fields.field("distance_in_blocks", Type.NUMBER_PROVIDER, v -> v.distanceInBlocks).optional(1.0);
+        }
 
         @Override
         public DistanceCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

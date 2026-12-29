@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.effect;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
@@ -82,6 +84,15 @@ public class EffectCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<EffectCondition> {
+
+        @Override
+        public void define(ArcFields<EffectCondition> fields) {
+            fields.field("effect", Type.EFFECT, v -> v.effectInstance).picker("mob_effect", false);
+            fields.field("check_amplifier", Type.BOOLEAN, v -> v.checkAmplifier).optional(false);
+            fields.field("check_duration", Type.BOOLEAN, v -> v.checkDuration).optional(false);
+            fields.field("amplifier_comparison", Type.ENUM, v -> v.amplifierComparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+            fields.field("duration_comparison", Type.ENUM, v -> v.durationComparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+        }
 
         @Override
         public EffectCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

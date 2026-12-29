@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.effect;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -50,6 +52,11 @@ public class EffectDurationMultiplierReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<EffectDurationMultiplierReward> {
+        @Override
+        public void define(ArcFields<EffectDurationMultiplierReward> fields) {
+            fields.field("multiplier", Type.NUMBER_PROVIDER, v -> v.multiplier).optional(1.0);
+        }
+
         @Override
         public EffectDurationMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new EffectDurationMultiplierReward(chance, priority, getNumberProvider(jsonObject, "multiplier", new ConstantNumberProvider(1.0)));

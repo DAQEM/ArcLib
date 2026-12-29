@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.misc;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -28,7 +30,7 @@ public class ChanceCondition extends AbstractCondition {
 
     @Override
     public boolean isMet(ActionData actionData) {
-        return actionData.getPlayer().arc$nextRandomDouble() * 100 <= chance.resolve(actionData);
+        return actionData.nextRandomDouble() * 100 <= chance.resolve(actionData);
     }
 
     public INumberProvider getChance() {
@@ -41,6 +43,11 @@ public class ChanceCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ChanceCondition> {
+        @Override
+        public void define(ArcFields<ChanceCondition> fields) {
+            fields.field("chance", Type.NUMBER_PROVIDER, v -> v.chance).optional(100.0).range(0, 100);
+        }
+
         @Override
         public ChanceCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new ChanceCondition(inverted, getNumberProvider(jsonObject, "chance", new ConstantNumberProvider(100.0)));

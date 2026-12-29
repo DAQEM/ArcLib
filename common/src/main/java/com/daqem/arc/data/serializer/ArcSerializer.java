@@ -297,8 +297,7 @@ public interface ArcSerializer {
             JsonArray jsonArray = element.getAsJsonArray();
             List<ItemStack> itemStacks = new ArrayList<>();
             for (JsonElement itemElement : jsonArray) {
-                String itemName = itemElement.getAsString();
-                if (itemName != null && !itemName.startsWith("#")) {
+                if (!itemElement.isJsonPrimitive() || !itemElement.getAsString().startsWith("#")) {
                     if (itemElement.isJsonPrimitive()) {
                         Item item = BuiltInRegistries.ITEM.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
                                 .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stacks, but one of the items was invalid: " + itemElement.getAsString()))
@@ -343,8 +342,7 @@ public interface ArcSerializer {
             JsonArray jsonArray = element.getAsJsonArray();
             List<ItemStackTemplate> itemStacks = new ArrayList<>();
             for (JsonElement itemElement : jsonArray) {
-                String itemName = itemElement.getAsString();
-                if (itemName != null && !itemName.startsWith("#")) {
+                if (!itemElement.isJsonPrimitive() || !itemElement.getAsString().startsWith("#")) {
                     if (itemElement.isJsonPrimitive()) {
                         Item item = BuiltInRegistries.ITEM.byNameCodec().decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), itemElement).result()
                                 .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of item stack templates, but one of the items was invalid: " + itemElement.getAsString()))
@@ -423,7 +421,7 @@ public interface ArcSerializer {
 
         if (element.isJsonPrimitive()) {
             MobEffect mobEffect = getMobEffect(jsonObject, key);
-            return new MobEffectInstance(Holder.direct(mobEffect), 200, 0, false, true);
+            return new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), 200, 0, false, true);
         }
 
         return MobEffectInstance.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), element).result()

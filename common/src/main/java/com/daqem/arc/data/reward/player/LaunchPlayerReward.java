@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -57,6 +59,13 @@ public class LaunchPlayerReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<LaunchPlayerReward> {
+        @Override
+        public void define(ArcFields<LaunchPlayerReward> fields) {
+            fields.field("x", Type.NUMBER_PROVIDER, v -> v.forceX).optional(0.0);
+            fields.field("y", Type.NUMBER_PROVIDER, v -> v.forceY).optional(0.0);
+            fields.field("z", Type.NUMBER_PROVIDER, v -> v.forceZ).optional(0.0);
+        }
+
         @Override
         public LaunchPlayerReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new LaunchPlayerReward(

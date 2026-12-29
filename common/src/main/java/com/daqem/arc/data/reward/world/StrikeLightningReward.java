@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -53,6 +55,12 @@ public class StrikeLightningReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<StrikeLightningReward> {
+
+        @Override
+        public void define(ArcFields<StrikeLightningReward> fields) {
+            fields.field("position", Type.ENUM, v -> v.positionTarget).choices(ArcPositionTarget.class);
+            fields.field("visual_only", Type.BOOLEAN, v -> v.visualOnly).optional(false);
+        }
 
         @Override
         public StrikeLightningReward fromJson(JsonObject jsonObject, double chance, int priority) {

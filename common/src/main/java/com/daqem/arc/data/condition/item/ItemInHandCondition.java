@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -33,6 +35,11 @@ public class ItemInHandCondition extends AbstractCondition {
     @Override
     public Component getDescription() {
         return getDescription(getItemStack().getHoverName(), hand == null ? Arc.API.translatable("hand.any") : Arc.API.translatable("hand." + hand.name().toLowerCase()));
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return getItemStack().copy();
     }
 
     @Override
@@ -73,6 +80,12 @@ public class ItemInHandCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemInHandCondition> {
+
+        @Override
+        public void define(ArcFields<ItemInHandCondition> fields) {
+            fields.field("item", Type.ITEM, v -> v.itemStackTemplate).picker("item", false);
+            fields.field("hand", Type.ENUM, v -> v.hand).choices(InteractionHand.class).optional();
+        }
 
         @Override
         public ItemInHandCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

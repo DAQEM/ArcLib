@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -57,6 +59,12 @@ public class ChangeWeatherReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<ChangeWeatherReward> {
+
+        @Override
+        public void define(ArcFields<ChangeWeatherReward> fields) {
+            fields.field("weather", Type.ENUM, v -> v.weatherType).choices(ArcWeatherType.class);
+            fields.field("duration", Type.NUMBER_PROVIDER, v -> v.duration).optional(6000.0);
+        }
 
         @Override
         public ChangeWeatherReward fromJson(JsonObject jsonObject, double chance, int priority) {

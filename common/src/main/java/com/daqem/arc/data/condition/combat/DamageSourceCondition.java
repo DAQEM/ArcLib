@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.combat;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -75,6 +77,13 @@ public class DamageSourceCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<DamageSourceCondition> {
+
+        @Override
+        public void define(ArcFields<DamageSourceCondition> fields) {
+            fields.field("source", Type.STRING, v -> v.source).optional("any");
+            fields.field("direct_entity_type", Type.IDENTIFIER, v -> v.directEntityType).picker("entity_type", false).optional();
+            fields.field("causing_entity_type", Type.IDENTIFIER, v -> v.causingEntityType).picker("entity_type", false).optional();
+        }
 
         @Override
         public DamageSourceCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

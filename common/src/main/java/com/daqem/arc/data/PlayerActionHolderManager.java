@@ -2,7 +2,6 @@ package com.daqem.arc.data;
 
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.holder.IActionHolder;
-import com.daqem.arc.api.action.holder.IActionHolderType;
 import com.daqem.arc.api.player.holder.PlayerActionHolder;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.resources.Identifier;
@@ -32,9 +31,8 @@ public class PlayerActionHolderManager extends SimplePreparableReloadListener<IA
     @Override
     protected void apply(IActionHolder actionHolder, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         ActionHolderManager actionHolderManager = ActionHolderManager.getInstance();
-        actionHolderManager.clearAllActionHoldersForType(IActionHolderType.PLAYER_ACTION_TYPE);
-
-
+        // The player type also supports independently registered, caller-owned holders.
+        this.playerActionHolders.values().forEach(actionHolderManager::unregisterHolder);
         this.playerActionHolders = ImmutableMap.of(actionHolder.getIdentifier(), actionHolder);
 
         actionHolderManager.registerActionHolders(List.of(actionHolder));

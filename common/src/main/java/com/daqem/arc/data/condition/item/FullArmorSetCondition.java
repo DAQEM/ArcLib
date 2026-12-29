@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComponentMatchType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -67,6 +69,12 @@ public class FullArmorSetCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<FullArmorSetCondition> {
+
+        @Override
+        public void define(ArcFields<FullArmorSetCondition> fields) {
+            fields.field("items", Type.ITEM, v -> v.armorItems).list().picker("item", false);
+            fields.field("check_components", Type.ENUM, v -> v.componentMatchType).choices(ComponentMatchType.class).optional(ComponentMatchType.EXACT);
+        }
 
         @Override
         public FullArmorSetCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

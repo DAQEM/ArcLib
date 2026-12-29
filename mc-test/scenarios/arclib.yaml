@@ -12,6 +12,25 @@ setup:
   # Wait for the "chat messages can't be verified" toast to leave the screenshots.
   - client.alice.wait_ticks: { ticks: 240 }
 cases:
+  - name: api_checks
+    steps:
+      - server.run_command: { command: "advancement grant alice only minecraft:story/root" }
+      - server.run_command: { command: "arc_checks", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true && r.result == 1", message: "${r.output}" }
+      - server.run_command: { command: "arc explain test:diamond_ore_on_strip_dark_oak", as_player: alice, save_as: explanation }
+      - assert: { expr: "explanation.success == true && explanation.result == 1", message: "${explanation.output}" }
+  - name: player_changes_and_reload
+    steps:
+      - server.run_command: { command: "arc_probe", as_player: alice }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "reload" }
+      - server.wait_ticks: { ticks: 60 }
+      - server.run_command: { command: "fillbiome 0 0 0 7 11 7 minecraft:desert" }
+      - server.player.teleport: { name: alice, pos: [4.5, 4.0, 4.5] }
+      - server.wait_ticks: { ticks: 5 }
+      - server.run_command: { command: "arc_probe_result", save_as: probe }
+      - assert: { expr: "probe.result == 31", message: "Expected inventory, stat, XP, biome and structure bits" }
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
   - name: command_opens_action_screen_and_pages
     steps:
       - server.run_command: { command: "arc screen action test:feather_on_jump", as_player: alice, save_as: r }

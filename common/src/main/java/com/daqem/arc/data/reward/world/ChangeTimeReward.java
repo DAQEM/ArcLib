@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -63,6 +65,12 @@ public class ChangeTimeReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<ChangeTimeReward> {
+
+        @Override
+        public void define(ArcFields<ChangeTimeReward> fields) {
+            fields.field("time", Type.NUMBER_PROVIDER, v -> v.time).optional(0.0);
+            fields.field("add", Type.BOOLEAN, v -> v.addTime).optional(false);
+        }
 
         @Override
         public ChangeTimeReward fromJson(JsonObject jsonObject, double chance, int priority) {

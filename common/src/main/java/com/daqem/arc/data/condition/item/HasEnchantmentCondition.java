@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -61,6 +63,13 @@ public class HasEnchantmentCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<HasEnchantmentCondition> {
+
+        @Override
+        public void define(ArcFields<HasEnchantmentCondition> fields) {
+            fields.field("enchantment", Type.ENCHANTMENT, v -> v.enchantment).picker("enchantment", false);
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcItemTarget.class).optional(ArcItemTarget.ACTION);
+        }
 
         @Override
         public HasEnchantmentCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

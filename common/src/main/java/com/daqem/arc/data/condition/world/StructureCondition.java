@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -41,6 +43,11 @@ public class StructureCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<StructureCondition> {
+
+        @Override
+        public void define(ArcFields<StructureCondition> fields) {
+            fields.field("structure", Type.IDENTIFIER, v -> v.structureTag.location()).picker("worldgen/structure", true);
+        }
 
         @Override
         public StructureCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

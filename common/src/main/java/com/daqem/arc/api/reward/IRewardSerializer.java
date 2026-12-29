@@ -9,7 +9,7 @@ import net.minecraft.util.GsonHelper;
 
 import java.util.Objects;
 
-public interface IRewardSerializer<T extends IReward> extends ArcSerializer {
+public interface IRewardSerializer<T extends IReward> extends ArcSerializer, com.daqem.arc.api.definition.Definable<T> {
 
     T fromJson(JsonObject jsonObject, double chance, int priority);
 

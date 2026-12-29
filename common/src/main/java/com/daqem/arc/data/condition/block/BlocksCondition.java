@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -13,9 +15,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -33,14 +37,29 @@ public class BlocksCondition extends AbstractCondition {
         this.blockTags = blockTags;
     }
 
+    public Component alternativesText() {
+        List<Component> names = new ArrayList<>();
+        blockStates.forEach(block -> names.add(block.block().getName()));
+        blockTags.forEach(tag -> names.add(Component.literal("#" + tag.location())));
+        return names.isEmpty() ? Component.translatable("arc.list.empty") : ComponentUtils.formatList(names, Component.literal(", "));
+    }
+
     @Override
     public Component getDescription() {
-        return getDescription(blockStates.stream().map(x -> x.block().getName()).reduce(
-                (a, b) -> a.append(", ").append(b)
-        ).orElse(Component.literal("No Blocks")
-        ), blockTags.stream().map(TagKey::location).map(Identifier::toString).reduce(
-                (a, b) -> a + ", " + b
-        ).orElse("No Block Tags"));
+        return getDescription(alternativesText());
+    }
+
+    @Override
+    public ItemStack getIcon() {
+        return blockStates.stream().map(state -> state.block().asItem().getDefaultInstance())
+                .filter(stack -> !stack.isEmpty()).findFirst().orElseGet(super::getIcon);
+    }
+
+    @Override
+    public List<ItemStack> getIcons(RegistryAccess registries) {
+        var icons = getAllBlocks(registries).stream().distinct().map(block -> block.asItem().getDefaultInstance())
+                .filter(stack -> !stack.isEmpty()).toList();
+        return icons.isEmpty() ? super.getIcons(registries) : icons;
     }
 
     @Override
@@ -80,6 +99,11 @@ public class BlocksCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<BlocksCondition> {
+
+        @Override
+        public void define(ArcFields<BlocksCondition> fields) {
+            fields.field("blocks", Type.BLOCK, v -> ArcFields.tagged(v.blockStates, v.blockTags)).list().picker("block", true);
+        }
 
         @Override
         public BlocksCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.ComparisonType;
 import com.daqem.arc.api.ComponentMatchType;
 import com.daqem.arc.api.condition.AbstractCondition;
@@ -42,6 +44,11 @@ public class ItemCondition extends AbstractCondition {
     @Override
     public Component getDescription() {
         return getDescription(count.getDescription(), getItemStack().getHoverName());
+    }
+
+    @Override
+    public net.minecraft.world.item.ItemStack getIcon() {
+        return getItemStack().copy();
     }
 
     @Override
@@ -99,6 +106,16 @@ public class ItemCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<ItemCondition> {
+        @Override
+        public void define(ArcFields<ItemCondition> fields) {
+            fields.field("item", Type.ITEM, v -> v.itemStackTemplate).picker("item", false);
+            fields.field("check_components", Type.ENUM, v -> v.componentMatchType).choices(ComponentMatchType.class).optional(ComponentMatchType.EXACT);
+            fields.field("check_count", Type.BOOLEAN, v -> v.checkCount).derived("item.count > 1");
+            fields.field("count", Type.NUMBER_PROVIDER, v -> v.count).derived("item.count");
+            fields.field("comparison", Type.ENUM, v -> v.comparisonType).choices(ComparisonType.class).optional(ComparisonType.EQUAL);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcItemTarget.class).optional(ArcItemTarget.ACTION);
+        }
+
         @Override
         public ItemCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             ItemStackTemplate template = getItemStackTemplate(jsonObject, "item");

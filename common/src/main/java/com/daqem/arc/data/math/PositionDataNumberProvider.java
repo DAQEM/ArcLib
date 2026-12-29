@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -53,6 +55,12 @@ public class PositionDataNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<PositionDataNumberProvider> {
+        @Override
+        public void define(ArcFields<PositionDataNumberProvider> fields) {
+            fields.field("property", Type.ENUM, v -> v.property).choices(PositionDataProperty.class).optional(PositionDataProperty.Y);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcPositionTarget.class).optional(ArcPositionTarget.PLAYER);
+        }
+
         @Override
         public PositionDataNumberProvider fromJson(JsonObject jsonObject) {
             String propName = getOptionalString(jsonObject, "property");

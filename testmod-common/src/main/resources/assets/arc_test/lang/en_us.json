@@ -1,0 +1,6 @@
+{
+  "arc_test.reward.probe": "Event probe",
+  "arc_test.reward.description.probe": "Record a matching player change for the integration test.",
+  "arc_test.bit": "Event index",
+  "arc_test.bit.description": "Which player change to record, from inventory (0) to structure entry (4)."
+}

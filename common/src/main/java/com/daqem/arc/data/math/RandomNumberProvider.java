@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -30,7 +32,7 @@ public class RandomNumberProvider implements INumberProvider {
             maxVal = temp;
         }
 
-        return minVal + (actionData.getPlayer().arc$nextRandomDouble() * (maxVal - minVal));
+        return minVal + (actionData.nextRandomDouble() * (maxVal - minVal));
     }
 
     @Override
@@ -49,6 +51,12 @@ public class RandomNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<RandomNumberProvider> {
+
+        @Override
+        public void define(ArcFields<RandomNumberProvider> fields) {
+            fields.field("min", Type.NUMBER_PROVIDER, v -> v.min).optional(0.0);
+            fields.field("max", Type.NUMBER_PROVIDER, v -> v.max).optional(1.0);
+        }
 
         @Override
         public RandomNumberProvider fromJson(JsonObject jsonObject) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.entity;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -41,6 +43,11 @@ public class HandCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<HandCondition> {
+
+        @Override
+        public void define(ArcFields<HandCondition> fields) {
+            fields.field("hand", Type.ENUM, v -> v.hand).choices(InteractionHand.class);
+        }
 
         @Override
         public HandCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

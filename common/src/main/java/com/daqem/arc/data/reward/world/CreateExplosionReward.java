@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -60,6 +62,13 @@ public class CreateExplosionReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<CreateExplosionReward> {
+
+        @Override
+        public void define(ArcFields<CreateExplosionReward> fields) {
+            fields.field("radius", Type.NUMBER_PROVIDER, v -> v.radius).optional(1.0);
+            fields.field("causes_fire", Type.BOOLEAN, v -> v.causesFire).optional(false);
+            fields.field("block_interaction", Type.ENUM, v -> v.blockInteraction).choices(Level.ExplosionInteraction.class).optional("none");
+        }
 
         @Override
         public CreateExplosionReward fromJson(JsonObject jsonObject, double chance, int priority) {

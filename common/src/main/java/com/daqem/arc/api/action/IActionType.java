@@ -82,6 +82,17 @@ public interface IActionType<T extends IAction> {
     IActionType<ItemBreakAction> ITEM_BREAK = register(Arc.API.getId("on_item_break"), new ItemBreakAction.Serializer());
     IActionType<TradeWithVillagerAction> TRADE_WITH_VILLAGER = register(Arc.API.getId("on_trade_with_villager"), new TradeWithVillagerAction.Serializer());
 
+    IActionType<PlayerChangeAction> INVENTORY_CHANGED = register(Arc.API.getId("on_inventory_changed"),
+            new PlayerChangeAction.Serializer(() -> IActionType.INVENTORY_CHANGED));
+    IActionType<PlayerChangeAction> STAT_CHANGED = register(Arc.API.getId("on_stat_changed"),
+            new PlayerChangeAction.Serializer(() -> IActionType.STAT_CHANGED));
+    IActionType<PlayerChangeAction> XP_CHANGED = register(Arc.API.getId("on_xp_changed"),
+            new PlayerChangeAction.Serializer(() -> IActionType.XP_CHANGED));
+    IActionType<PlayerChangeAction> ENTER_BIOME = register(Arc.API.getId("on_enter_biome"),
+            new PlayerChangeAction.Serializer(() -> IActionType.ENTER_BIOME));
+    IActionType<PlayerChangeAction> ENTER_STRUCTURE = register(Arc.API.getId("on_enter_structure"),
+            new PlayerChangeAction.Serializer(() -> IActionType.ENTER_STRUCTURE));
+
     static <T extends IAction> IActionType<T> register(final Identifier location, final IActionSerializer<T> serializer) {
         return Registry.register(ArcRegistry.ACTION, location, new IActionType<T>(){
 

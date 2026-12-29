@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
-public interface INumberProviderSerializer<T extends INumberProvider> extends ArcSerializer {
+public interface INumberProviderSerializer<T extends INumberProvider> extends ArcSerializer, com.daqem.arc.api.definition.Definable<T> {
 
     T fromJson(JsonObject jsonObject);
 

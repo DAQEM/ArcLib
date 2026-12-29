@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.effect;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.player.ArcPlayer;
@@ -67,6 +69,11 @@ public class EffectReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<EffectReward> {
+
+        @Override
+        public void define(ArcFields<EffectReward> fields) {
+            fields.field("effect", Type.EFFECT, v -> v.effectInstance).picker("mob_effect", false);
+        }
 
         @Override
         public EffectReward fromJson(JsonObject jsonObject, double chance, int priority) {

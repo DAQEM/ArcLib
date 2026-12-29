@@ -1,6 +1,12 @@
 package com.daqem.arc.api.action.data;
 
 import com.daqem.arc.Arc;
+import com.daqem.knot.events.common.entity.player.PlayerChanges;
+import net.minecraft.stats.Stat;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -43,6 +49,17 @@ public interface IActionDataType<T> {
     IActionDataType<ResourceKey<Level>> TO_DIMENSION = register(Arc.API.getId("to_dimension"));
     IActionDataType<MerchantOffer> TRADE_OFFER = register(Arc.API.getId("trade_offer"));
     IActionDataType<Boolean> IS_CRITICAL_HIT = register(Arc.API.getId("is_critical_hit"));
+
+    IActionDataType<List<PlayerChanges.Slot>> CHANGED_SLOTS = register(Arc.API.getId("changed_slots"));
+    IActionDataType<Stat<?>> STAT = register(Arc.API.getId("stat"));
+    IActionDataType<Integer> STAT_BEFORE = register(Arc.API.getId("stat_before"));
+    IActionDataType<Integer> STAT_AFTER = register(Arc.API.getId("stat_after"));
+    IActionDataType<PlayerChanges.Xp> XP_BEFORE = register(Arc.API.getId("xp_before"));
+    IActionDataType<PlayerChanges.Xp> XP_AFTER = register(Arc.API.getId("xp_after"));
+    IActionDataType<Integer> XP_LEVEL = register(Arc.API.getId("xp_level"));
+    IActionDataType<Integer> XP_TOTAL = register(Arc.API.getId("xp_total"));
+    IActionDataType<ResourceKey<Biome>> BIOME = register(Arc.API.getId("biome"));
+    IActionDataType<Set<ResourceKey<Structure>>> ENTERED_STRUCTURES = register(Arc.API.getId("entered_structures"));
 
     static <T> IActionDataType<T> register(Identifier location) {
         IActionDataType<T> type = () -> location;

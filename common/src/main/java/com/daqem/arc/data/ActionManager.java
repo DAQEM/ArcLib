@@ -111,9 +111,18 @@ public class ActionManager extends SimplePreparableReloadListener<List<IAction>>
     protected void apply(@NotNull List<IAction> actions, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profilerFiller) {
         ActionHolderManager actionHolderManager = ActionHolderManager.getInstance();
         RecipeCache.invalidate();
-        actionHolderManager.clearAllActions();
-        actionHolderManager.registerActions(actions);
+        actionHolderManager.reloadActions(actions);
         Arc.API.LOGGER.info("Loaded {} actions", actions.size());
+    }
+
+    /** Bind an embedded definition to its caller without mutating the source document. */
+    public static IAction fromJson(Identifier location, JsonObject json, com.daqem.arc.api.action.holder.IActionHolder owner) {
+        JsonObject bound = json.deepCopy();
+        JsonObject holder = new JsonObject();
+        holder.addProperty("type", owner.getType().getIdentifier().toString());
+        holder.addProperty("id", owner.getIdentifier().toString());
+        bound.add("holder", holder);
+        return fromJson(location, bound);
     }
 
     /**

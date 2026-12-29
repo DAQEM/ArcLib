@@ -1,5 +1,6 @@
 package com.daqem.arc.mixin;
 
+import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.player.ArcServerPlayer;
@@ -35,6 +36,14 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
     @Shadow
     public ServerGamePacketListenerImpl connection;
     @Unique
+    private final ActionIndex arc$index = new ActionIndex();
+
+    @Override
+    public ActionIndex arc$actionIndex() {
+        return arc$index;
+    }
+
+    @Unique
     private final Map<Identifier, IActionHolder> arc$actionHolders = new HashMap<>();
     @Unique
     private boolean arc$actionHoldersDirty = false;
@@ -54,6 +63,7 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
 
     @Override
     public void arc$addActionHolder(IActionHolder actionHolder) {
+        arc$index.invalidate();
         if (actionHolder == null) return;
         this.arc$actionHolders.put(actionHolder.getIdentifier(), actionHolder);
         this.arc$actionHoldersDirty = true;
@@ -61,6 +71,7 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
 
     @Override
     public void arc$addActionHolders(List<IActionHolder> actionHolders) {
+        arc$index.invalidate();
         if (actionHolders == null) return;
         boolean changed = false;
         for (IActionHolder actionHolder : actionHolders) {
@@ -76,6 +87,7 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
 
     @Override
     public void arc$removeActionHolder(IActionHolder actionHolder) {
+        arc$index.invalidate();
         if (this.arc$actionHolders.remove(actionHolder.getIdentifier()) != null) {
             this.arc$actionHoldersDirty = true;
         }
@@ -83,6 +95,7 @@ public abstract class MixinServerPlayer extends Player implements ArcServerPlaye
 
     @Override
     public void arc$clearActionHolders() {
+        arc$index.invalidate();
         if (!this.arc$actionHolders.isEmpty()) {
             this.arc$actionHolders.clear();
             this.arc$actionHoldersDirty = true;

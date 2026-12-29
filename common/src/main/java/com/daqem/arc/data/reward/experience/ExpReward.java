@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.experience;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -61,6 +63,12 @@ public class ExpReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<ExpReward> {
+        @Override
+        public void define(ArcFields<ExpReward> fields) {
+            fields.field("min", Type.NUMBER_PROVIDER, v -> v.min).optional(0);
+            fields.field("max", Type.NUMBER_PROVIDER, v -> v.max).optional(0);
+        }
+
         @Override
         public ExpReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new ExpReward(

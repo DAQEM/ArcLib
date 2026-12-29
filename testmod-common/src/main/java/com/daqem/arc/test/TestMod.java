@@ -1,6 +1,8 @@
 package com.daqem.arc.test;
 
-import com.daqem.arc.config.ArcCommonConfig;
+import com.daqem.arc.api.player.ArcPlayer;
+import com.daqem.knot.Knot;
+import net.minecraft.commands.Commands;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -12,6 +14,24 @@ public class TestMod {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static void init() {
+        ChangeProbe.TYPE.getIdentifier();
+        Knot.Events.Server.COMMAND_REGISTER.register((dispatcher, registry, selection) -> {
+            dispatcher.register(Commands.literal("arc_probe").executes(context -> {
+                ChangeProbe.start(context.getSource().getPlayerOrException());
+                return 1;
+            }));
+            dispatcher.register(Commands.literal("arc_probe_result").executes(context -> ChangeProbe.finish()));
+        });
+        Knot.Events.Server.COMMAND_REGISTER.register((dispatcher, registry, selection) ->
+                dispatcher.register(Commands.literal("arc_checks").executes(context -> {
+                    try {
+                        ArcChecks.run((ArcPlayer) context.getSource().getPlayerOrException());
+                        return 1;
+                    } catch (Exception | AssertionError error) {
+                        LOGGER.error("Arc checks failed", error);
+                        return 0;
+                    }
+                })));
 
     }
 

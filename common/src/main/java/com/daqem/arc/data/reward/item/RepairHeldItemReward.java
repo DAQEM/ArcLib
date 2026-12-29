@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -68,6 +70,13 @@ public class RepairHeldItemReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<RepairHeldItemReward> {
+        @Override
+        public void define(ArcFields<RepairHeldItemReward> fields) {
+            fields.field("amount", Type.NUMBER_PROVIDER, v -> v.amount).optional(1.0);
+            fields.field("is_percentage", Type.BOOLEAN, v -> v.isPercentage).optional(false);
+            fields.field("hand", Type.ENUM, v -> v.hand).choices(InteractionHand.class).optional(InteractionHand.MAIN_HAND);
+        }
+
         @Override
         public RepairHeldItemReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new RepairHeldItemReward(

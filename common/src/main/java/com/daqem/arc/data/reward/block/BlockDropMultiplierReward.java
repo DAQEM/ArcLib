@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
@@ -76,6 +78,11 @@ public class BlockDropMultiplierReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<BlockDropMultiplierReward> {
+        @Override
+        public void define(ArcFields<BlockDropMultiplierReward> fields) {
+            fields.field("multiplier", Type.NUMBER_PROVIDER, v -> v.multiplier).optional(1);
+        }
+
         @Override
         public BlockDropMultiplierReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new BlockDropMultiplierReward(

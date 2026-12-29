@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -50,6 +52,12 @@ public class FeedReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<FeedReward> {
+        @Override
+        public void define(ArcFields<FeedReward> fields) {
+            fields.field("food_level", Type.NUMBER_PROVIDER, v -> v.foodLevel).optional(0);
+            fields.field("saturation", Type.NUMBER_PROVIDER, v -> v.saturation).optional(0.0);
+        }
+
         @Override
         public FeedReward fromJson(JsonObject jsonObject, double chance, int priority) {
             return new FeedReward(

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -56,6 +58,12 @@ public class ScoreboardNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<ScoreboardNumberProvider> {
+        @Override
+        public void define(ArcFields<ScoreboardNumberProvider> fields) {
+            fields.field("objective", Type.STRING, v -> v.objectiveName);
+            fields.field("target", Type.ENUM, v -> v.target).choices(ArcEntityTarget.class).optional(ArcEntityTarget.PLAYER);
+        }
+
         @Override
         public ScoreboardNumberProvider fromJson(JsonObject jsonObject) {
             return new ScoreboardNumberProvider(

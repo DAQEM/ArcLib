@@ -1,5 +1,6 @@
 package com.daqem.arc.mixin;
 
+import com.daqem.arc.api.action.ActionIndex;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.player.ArcClientPlayer;
 import com.mojang.authlib.GameProfile;
@@ -20,6 +21,14 @@ import java.util.Objects;
 public abstract class MixinLocalPlayer extends AbstractClientPlayer implements ArcClientPlayer {
 
     @Unique
+    private final ActionIndex arc$index = new ActionIndex();
+
+    @Override
+    public ActionIndex arc$actionIndex() {
+        return arc$index;
+    }
+
+    @Unique
     private final List<IActionHolder> arc$actionHolders = new ArrayList<>();
 
     public MixinLocalPlayer(ClientLevel clientLevel, GameProfile gameProfile) {
@@ -33,24 +42,27 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer implements A
 
     @Override
     public void arc$addActionHolder(IActionHolder actionHolder) {
+        arc$index.invalidate();
         if (actionHolder == null) return;
         arc$actionHolders.add(actionHolder);
     }
 
     @Override
     public void arc$addActionHolders(List<IActionHolder> actionHolders) {
+        arc$index.invalidate();
         if (actionHolders == null) return;
-        actionHolders.removeIf(Objects::isNull);
-        this.arc$actionHolders.addAll(actionHolders);
+        actionHolders.stream().filter(Objects::nonNull).forEach(arc$actionHolders::add);
     }
 
     @Override
     public void arc$removeActionHolder(IActionHolder actionHolder) {
+        arc$index.invalidate();
         arc$actionHolders.remove(actionHolder);
     }
 
     @Override
     public void arc$clearActionHolders() {
+        arc$index.invalidate();
         arc$actionHolders.clear();
     }
 

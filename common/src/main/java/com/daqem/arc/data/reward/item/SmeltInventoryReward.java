@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.item;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -82,6 +84,11 @@ public class SmeltInventoryReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<SmeltInventoryReward> {
+
+        @Override
+        public void define(ArcFields<SmeltInventoryReward> fields) {
+            fields.field("recipes", Type.IDENTIFIER, v -> v.recipes).emptyList().picker("recipe", false);
+        }
 
         @Override
         public SmeltInventoryReward fromJson(JsonObject jsonObject, double chance, int priority) {

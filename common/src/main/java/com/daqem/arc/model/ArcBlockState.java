@@ -38,10 +38,8 @@ public record ArcBlockState(Block block, List<ArcProperty> properties) {
                     Codec.either(FULL_PROPERTIES_CODEC, SIMPLE_PROPERTIES_CODEC)
                             .fieldOf("properties")
                             .xmap(either -> either.map(list -> list, list -> list),
-                                    list -> {
-                                        boolean isSimple = list.stream().allMatch(p -> p.comparisonType() == ComparisonType.EQUAL);
-                                        return isSimple ? Either.right(list) : Either.left(list);
-                                    }
+                                    // Preserve order and repeated comparisons in the network representation.
+                                    Either::left
                             ).forGetter(ArcBlockState::properties)
             ).apply(instance, ArcBlockState::new)
     );

@@ -13,6 +13,7 @@ import com.daqem.arc.data.reward.effect.RemoveEffectReward;
 import com.daqem.arc.data.reward.entity.*;
 import com.daqem.arc.data.reward.experience.ExpMultiplierReward;
 import com.daqem.arc.data.reward.experience.ExpReward;
+import com.daqem.arc.data.reward.experience.RemoveXpReward;
 import com.daqem.arc.data.reward.item.*;
 import com.daqem.arc.data.reward.player.*;
 import com.daqem.arc.data.reward.server.CommandReward;
@@ -23,6 +24,8 @@ import net.minecraft.resources.Identifier;
 
 public interface IRewardType<T extends IReward> {
 
+    IRewardType<RemoveItemReward> REMOVE_ITEM = register(Arc.API.getId("remove_item"), new RemoveItemReward.Serializer());
+    IRewardType<RemoveXpReward> REMOVE_XP = register(Arc.API.getId("remove_xp"), new RemoveXpReward.Serializer());
     IRewardType<ExpReward> EXP = register(Arc.API.getId("exp"), new ExpReward.Serializer());
     IRewardType<ItemReward> ITEM = register(Arc.API.getId("item"), new ItemReward.Serializer());
     IRewardType<EffectReward> EFFECT = register(Arc.API.getId("effect"), new EffectReward.Serializer());

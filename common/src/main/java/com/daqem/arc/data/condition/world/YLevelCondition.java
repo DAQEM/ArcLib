@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.world;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -57,6 +59,12 @@ public class YLevelCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<YLevelCondition> {
+
+        @Override
+        public void define(ArcFields<YLevelCondition> fields) {
+            fields.field("min_y", Type.NUMBER_PROVIDER, v -> v.minY).optional(Integer.MIN_VALUE);
+            fields.field("max_y", Type.NUMBER_PROVIDER, v -> v.maxY).optional(Integer.MAX_VALUE);
+        }
 
         @Override
         public YLevelCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

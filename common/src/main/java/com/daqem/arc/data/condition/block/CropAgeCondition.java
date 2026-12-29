@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.block;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
@@ -62,6 +64,11 @@ public class CropAgeCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<CropAgeCondition> {
+
+        @Override
+        public void define(ArcFields<CropAgeCondition> fields) {
+            fields.field("age", Type.NUMBER_PROVIDER, v -> v.age).optional(0.0);
+        }
 
         @Override
         public CropAgeCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

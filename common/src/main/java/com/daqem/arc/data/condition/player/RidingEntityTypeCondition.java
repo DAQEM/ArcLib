@@ -1,5 +1,7 @@
 package com.daqem.arc.data.condition.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.condition.AbstractCondition;
 import com.daqem.arc.api.condition.IConditionSerializer;
 import com.daqem.arc.api.condition.IConditionType;
@@ -39,6 +41,11 @@ public class RidingEntityTypeCondition extends AbstractCondition {
     }
 
     public static class Serializer implements IConditionSerializer<RidingEntityTypeCondition> {
+
+        @Override
+        public void define(ArcFields<RidingEntityTypeCondition> fields) {
+            fields.field("entity_type", Type.IDENTIFIER, v -> v.entityType).picker("entity_type", false);
+        }
 
         @Override
         public RidingEntityTypeCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {

@@ -1,5 +1,7 @@
 package com.daqem.arc.data.math;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.Arc;
 import com.daqem.arc.api.math.INumberProvider;
 import com.daqem.arc.api.math.INumberProviderSerializer;
@@ -41,6 +43,11 @@ public class ConstantNumberProvider implements INumberProvider {
     }
 
     public static class Serializer implements INumberProviderSerializer<ConstantNumberProvider> {
+        @Override
+        public void define(ArcFields<ConstantNumberProvider> fields) {
+            fields.field("value", Type.NUMBER, v -> v.value);
+        }
+
         @Override
         public ConstantNumberProvider fromJson(JsonObject jsonObject) {
             return new ConstantNumberProvider(GsonHelper.getAsDouble(jsonObject, "value"));

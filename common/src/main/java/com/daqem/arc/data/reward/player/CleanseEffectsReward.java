@@ -1,5 +1,7 @@
 package com.daqem.arc.data.reward.player;
 
+import com.daqem.arc.api.definition.ArcFields;
+import com.daqem.arc.api.definition.ArcField.Type;
 import com.daqem.arc.api.action.result.ActionResult;
 import com.daqem.arc.api.reward.AbstractReward;
 import com.daqem.arc.api.reward.IRewardSerializer;
@@ -41,6 +43,13 @@ public class CleanseEffectsReward extends AbstractReward {
     }
 
     public static class Serializer implements IRewardSerializer<CleanseEffectsReward> {
+
+        @Override
+        public void define(ArcFields<CleanseEffectsReward> fields) {
+            fields.field("remove_positive", Type.BOOLEAN, v -> v.removePositive).optional(false);
+            fields.field("remove_negative", Type.BOOLEAN, v -> v.removeNegative).optional(true);
+            fields.field("remove_neutral", Type.BOOLEAN, v -> v.removeNeutral).optional(false);
+        }
 
         @Override
         public CleanseEffectsReward fromJson(JsonObject jsonObject, double chance, int priority) {
