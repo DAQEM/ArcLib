@@ -12,6 +12,15 @@ import java.util.function.Function;
 public final class ArcFields<T> {
     private final Map<String, Builder> fields = new LinkedHashMap<>();
 
+    private boolean legacyReader;
+
+    void markLegacyReader() { legacyReader = true; }
+
+    boolean supportsEncoding(Identifier id) {
+        // Built-in serializers without custom fields use only the standard header.
+        return !legacyReader || id.getNamespace().equals(com.daqem.arc.Arc.MOD_ID);
+    }
+
     public Builder field(String name, ArcField.Type type, Function<T, ?> getter) {
         Builder builder = new Builder(name, type, getter);
         if (fields.putIfAbsent(name, builder) != null) throw new IllegalArgumentException("Duplicate field " + name);
@@ -76,7 +85,7 @@ public final class ArcFields<T> {
 
         private ArcField build() {
             return new ArcField(name, label, description, type, list, required, fallback, defaultFrom,
-                    min, max, choices, registry, tags, children);
+                    min, max, choices, registry, tags, children.isEmpty() ? TemplateFields.children(type) : children);
         }
     }
 }

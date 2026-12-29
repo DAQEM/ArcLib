@@ -22,9 +22,13 @@ public final class PlayerChangeEvents {
     public static void registerEvents() {
         PlayerChanges.INVENTORY_CHANGED.register((player, slots) ->
                 event(player, IActionType.INVENTORY_CHANGED).withData(CHANGED_SLOTS, slots).build().sendToAction());
-        PlayerChanges.STAT_CHANGED.register((player, stat, before, after) ->
-                event(player, IActionType.STAT_CHANGED).withData(STAT, stat)
-                        .withData(STAT_BEFORE, before).withData(STAT_AFTER, after).build().sendToAction());
+        PlayerChanges.STAT_CHANGED.register((player, stat, before, after) -> {
+            // Vanilla increments several statistics every tick, including for idle players.
+            var arcPlayer = (ArcPlayer) player;
+            if (arcPlayer.arc$actionIndex().actions(arcPlayer, IActionType.STAT_CHANGED).isEmpty()) return;
+            event(player, IActionType.STAT_CHANGED).withData(STAT, stat)
+                    .withData(STAT_BEFORE, before).withData(STAT_AFTER, after).build().sendToAction();
+        });
         PlayerChanges.XP_CHANGED.register((player, before, after) ->
                 event(player, IActionType.XP_CHANGED).withData(XP_BEFORE, before).withData(XP_AFTER, after)
                         .withData(XP_LEVEL, after.level()).withData(XP_TOTAL, after.total()).build().sendToAction());

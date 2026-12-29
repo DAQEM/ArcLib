@@ -5,6 +5,11 @@ import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.condition.ConditionEvaluator;
+import com.daqem.arc.api.condition.IConditionType;
+import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.arc.data.condition.movement.DistanceCondition;
+import com.daqem.arc.data.math.ConstantNumberProvider;
+import net.minecraft.resources.Identifier;
 import com.daqem.arc.api.action.data.IActionDataType;
 import com.daqem.arc.data.condition.AndCondition;
 import com.daqem.arc.data.condition.combat.CriticalHitCondition;
@@ -38,6 +43,16 @@ final class ArcChecks {
         var definitions = ArcCodecs.definitions(TestMod.getId("example"));
         check(definitions.size() > 150, "incomplete Arc registry");
         check(ArcCodecs.NUMBER_PROVIDER.parse(ops, new JsonObject()).error().isPresent(), "invalid provider accepted");
+        var legacy = new CriticalHitCondition(false) {
+            @Override public IConditionType<?> getType() {
+                return new IConditionType<CriticalHitCondition>() {
+                    public Identifier getIdentifier() { return TestMod.getId("legacy"); }
+                    public Serializer getSerializer() { return new Serializer(); }
+                };
+            }
+        };
+        check(ArcCodecs.condition(TestMod.getId("legacy")).encodeStart(ops, legacy).error().isPresent(),
+                "silently encoded a legacy serializer with unknown fields");
         var loaded = ActionHolderManager.getInstance().getActions();
         var example = ArcCodecs.action(TestMod.getId("state")).parse(ops, GsonHelper.parse("""
                 {
@@ -65,6 +80,19 @@ final class ArcChecks {
         var inventory = serverPlayer.getInventory();
         var original = inventory.getItem(0);
         inventory.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+        var names = example.getConditions().get(1).getIcons(registry);
+        check(names.stream().anyMatch(stack -> stack.is(Items.BIRCH_LOG)), "missing tag icons");
+        names.getFirst().shrink(1);
+        check(!example.getConditions().get(1).getIcons(registry).getFirst().isEmpty(), "icon mutated condition");
+        var named = ArcCodecs.reward(TestMod.getId("named")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:remove_item","items":[{"id":"minecraft:oak_log",
+                 "components":{"minecraft:custom_name":"special"}}],"check_components":"contains","amount":1}
+                """)).getOrThrow();
+        check(!((RemoveItemReward) named).tryRemove(dataForChecks), "ignored component mismatch");
+        inventory.getItem(0).set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("special"));
+        check(((RemoveItemReward) named).tryRemove(dataForChecks), "missing component match");
+        inventory.setItem(0, new ItemStack(Items.OAK_LOG, 2));
         var remove = (RemoveItemReward) example.getRewards().getFirst();
         check(!remove.tryRemove(dataForChecks) && inventory.getItem(0).getCount() == 2, "partial removal");
         check(!example.getConditions().get(1).isMet(dataForChecks), "double-counted tag and id");
@@ -76,6 +104,12 @@ final class ArcChecks {
         long points = RemoveXpReward.points(serverPlayer);
         serverPlayer.giveExperiencePoints(2);
         check(xp.tryRemove(dataForChecks) && RemoveXpReward.points(serverPlayer) == points, "wrong XP");
+        var levels = (RemoveXpReward) ArcCodecs.reward(TestMod.getId("levels")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:remove_xp","amount":3,"levels":true}
+                """)).getOrThrow();
+        int initialLevel = serverPlayer.experienceLevel;
+        serverPlayer.giveExperienceLevels(3);
+        check(levels.tryRemove(dataForChecks) && serverPlayer.experienceLevel == initialLevel, "wrong XP levels");
         var checks = ConditionEvaluator.check(dataForChecks, example.getConditions().getFirst()).children();
         check(checks.get(0).passed() && checks.get(1).passed() && checks.get(2).passed(), "area/stat/biome " + checks);
         check(checks.get(3).passed(), "persistent advancement");
@@ -100,6 +134,13 @@ final class ArcChecks {
                 buffer.release();
             }
         }
+        var distance = new DistanceCondition(false, new ConstantNumberProvider(1));
+        var distances = ((ArcServerPlayer) player).arc$getActionLastMetDistances();
+        double initial = distances.getOrDefault(distance, 0.0);
+        var movement = new ActionDataBuilder(player, IActionType.WALK)
+                .withData(IActionDataType.DISTANCE_IN_CM, initial + 120.0).build();
+        check(ConditionEvaluator.check(movement, distance).passed() && distances.getOrDefault(distance, 0.0) == initial,
+                "preview consumed distance");
         var critical = new CriticalHitCondition(true);
         var group = new AndCondition(true, List.of(critical));
         var preview = ConditionEvaluator.evaluate(player, List.of(group));

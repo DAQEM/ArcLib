@@ -26,7 +26,7 @@ public final class RemoveItemReward extends AbstractReward {
     }
 
     @Override public IRewardType<?> getType() { return IRewardType.REMOVE_ITEM; }
-    @Override public Component getDescription() { return getDescription(amount.getDescription(), filter.getDescription()); }
+    @Override public Component getDescription() { return getDescription(amount.getDescription(), filter.alternativesText()); }
 
     /** Server thread. No partial submissions. */
     public boolean tryRemove(ActionData data) {

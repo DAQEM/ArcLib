@@ -33,9 +33,15 @@ final class DefinitionChecks {
     }
 
     private static <T> void verify(ArcDefinition<T> definition, RegistryAccess registries) {
+        ArcChecks.check(definition.supportsEncoding(), "missing field encoder");
         var json = new JsonObject();
         json.addProperty("type", definition.id().toString());
         for (var field : definition.fields()) {
+            switch (field.type()) {
+                case ITEM, BLOCK, EFFECT, ENCHANTMENT ->
+                        ArcChecks.check(field.children().stream().anyMatch(f -> f.name().equals("id") && f.registry() != null),
+                                "missing template picker");
+            }
             if (field.required()) json.add(field.name(), sample(field));
         }
         switch (definition.id().getPath()) {

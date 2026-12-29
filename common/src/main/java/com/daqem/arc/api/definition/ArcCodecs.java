@@ -104,9 +104,10 @@ public final class ArcCodecs {
     private static <T> ArcDefinition<T> definition(ArcDefinition.Kind kind, Identifier id, Definable<?> serializer, Codec<T> codec) {
         String prefix = id.getNamespace() + "." + kind.name().toLowerCase(Locale.ROOT) + ".";
         if (kind == ArcDefinition.Kind.NUMBER_PROVIDER) prefix += "definition.";
+        var declared = fields(kind, serializer);
         return new ArcDefinition<>(kind, id, prefix + id.getPath(), prefix + "description." + id.getPath(),
-                fields(kind, serializer).descriptors(), codec.validate(value -> id.equals(identifier(value)) || isLegacyAlias(kind, id, value)
-                        ? DataResult.success(value) : DataResult.error(() -> "Expected " + id)));
+                declared.descriptors(), codec.validate(value -> id.equals(identifier(value)) || isLegacyAlias(kind, id, value)
+                        ? DataResult.success(value) : DataResult.error(() -> "Expected " + id)), declared.supportsEncoding(id));
     }
 
     private static boolean isLegacyAlias(ArcDefinition.Kind kind, Identifier id, Object value) {
@@ -154,7 +155,11 @@ public final class ArcCodecs {
     private static <T> JsonElement object(ArcDefinition.Kind kind, Definable<T> serializer, Object value) {
         JsonObject out = new JsonObject();
         out.addProperty("type", identifier(value).toString());
-        fields(kind, serializer).write((T) value, out);
+        var declared = fields(kind, serializer);
+        if (!declared.supportsEncoding(identifier(value))) {
+            throw new IllegalArgumentException("Serializer for " + identifier(value) + " must implement define() to encode its fields");
+        }
+        declared.write((T) value, out);
         return out;
     }
 

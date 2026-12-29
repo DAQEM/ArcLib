@@ -70,8 +70,20 @@ public final class ConditionEvaluator {
                 default -> status;
             };
         }
+        Component name = condition.getName();
+        Component explanation = Component.literal(detail);
+        if (status == Status.FAIL) {
+            try {
+                ConditionDescription description = condition.describe();
+                name = description.name();
+                explanation = description.text();
+            } catch (RuntimeException ignored) {
+                // A custom presentation must not prevent the remaining checks from running.
+                explanation = Component.literal(condition.getType().getIdentifier().toString());
+            }
+        }
         Component message = Component.translatable("arc.check." + status.name().toLowerCase(java.util.Locale.ROOT),
-                condition.getName(), detail);
+                name, explanation);
         return new Check(condition, status, message, children);
     }
 

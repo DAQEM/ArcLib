@@ -31,7 +31,8 @@ public class BlockCondition extends AbstractCondition {
 
     @Override
     public net.minecraft.world.item.ItemStack getIcon() {
-        return getBlock().asItem().getDefaultInstance();
+        var icon = getBlock().asItem().getDefaultInstance();
+        return icon.isEmpty() ? super.getIcon() : icon;
     }
 
     @Override

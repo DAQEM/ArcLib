@@ -11,6 +11,7 @@ import com.daqem.arc.data.ActionManager;
 import com.daqem.knot.events.common.entity.player.PlayerChanges;
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,6 +39,9 @@ final class ChangeProbe extends AbstractReward {
     }
 
     @Override public IRewardType<?> getType() { return TYPE; }
+
+    @Override public Component getName() { return TestMod.translatable("reward.probe"); }
+    @Override public Component getDescription() { return TestMod.translatable("reward.description.probe"); }
 
     @Override public ActionResult apply(ActionData data) {
         boolean valid = switch (bit) {

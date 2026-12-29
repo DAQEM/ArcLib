@@ -38,6 +38,11 @@ public class ItemInHandCondition extends AbstractCondition {
     }
 
     @Override
+    public ItemStack getIcon() {
+        return getItemStack().copy();
+    }
+
+    @Override
     public boolean isMet(ActionData actionData) {
         Player player = actionData.getPlayer().arc$getPlayer();
         Item targetItem = getItemStack().getItem();

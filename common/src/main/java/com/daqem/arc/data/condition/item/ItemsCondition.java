@@ -20,7 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -92,14 +92,22 @@ public class ItemsCondition extends AbstractCondition {
         return IConditionType.ITEMS;
     }
 
+    public Component alternativesText() {
+        List<Component> names = new ArrayList<>();
+        items.forEach(item -> names.add(item.getItemStack().getHoverName()));
+        itemTags.forEach(tag -> names.add(Component.literal("#" + tag.location())));
+        return names.isEmpty() ? Component.translatable("arc.list.empty") : ComponentUtils.formatList(names, Component.literal(", "));
+    }
+
     @Override
     public Component getDescription() {
-        return getDescription(items.stream().map(arcItemStack -> arcItemStack.getItemStack().getDisplayName()).reduce(
-                (a, b) -> ((MutableComponent) a).append(", ").append(b)
-        ).orElse(Component.literal("No Items")
-        ), itemTags.stream().map(TagKey::location).map(Identifier::toString).reduce(
-                (a, b) -> a + ", " + b
-        ).orElse("No Item Tags"));
+        return getDescription(alternativesText());
+    }
+
+    @Override
+    public List<ItemStack> getIcons(RegistryAccess registries) {
+        var icons = getItemStacks(registries).stream().map(ItemStack::copy).toList();
+        return icons.isEmpty() ? super.getIcons(registries) : icons;
     }
 
     public List<ItemStack> getItemStacks(RegistryAccess registryAccess) {

@@ -70,7 +70,19 @@ public class ItemInInventoryCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription(count.getDescription(), alternatives == null ? getItemStack().getHoverName() : alternatives.getDescription());
+        Component quantity = checkCount
+                ? Component.literal(comparisonType.getSymbol() + " ").append(count.getDescription())
+                : Component.literal("≥ 1");
+        return getDescription(quantity, alternativesText());
+    }
+
+    public Component alternativesText() {
+        return alternatives == null ? getItemStack().getHoverName() : alternatives.alternativesText();
+    }
+
+    @Override
+    public List<ItemStack> getIcons(net.minecraft.core.RegistryAccess registries) {
+        return alternatives == null ? super.getIcons(registries) : alternatives.getIcons(registries);
     }
 
     @Override
