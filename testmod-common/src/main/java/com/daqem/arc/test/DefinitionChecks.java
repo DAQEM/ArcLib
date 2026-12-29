@@ -46,7 +46,7 @@ final class DefinitionChecks {
         }
         switch (definition.id().getPath()) {
             case "in_area" -> json.addProperty("radius", 5);
-            case "item_in_inventory", "remove_item" -> json.addProperty("item", "minecraft:stone");
+            case "item_in_inventory", "item_in_hand", "remove_item" -> json.addProperty("item", "minecraft:stone");
         }
         var ops = registries.createSerializationContext(JsonOps.INSTANCE);
         var codec = definition.codec();

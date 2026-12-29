@@ -1,10 +1,17 @@
 package com.daqem.arc.data;
 
 import com.daqem.arc.Arc;
+import com.daqem.arc.api.action.ActionTrace;
 import com.daqem.arc.api.action.IAction;
 import com.daqem.arc.api.action.holder.IActionHolder;
 import com.daqem.arc.api.action.result.ActionResult;
+import com.daqem.arc.api.condition.ConditionEvaluator;
+import com.daqem.arc.api.condition.ICondition;
 import com.daqem.arc.api.reward.IReward;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ActionProcessor {
 
@@ -42,31 +49,42 @@ public class ActionProcessor {
             return result;
         }
 
+        //noinspection resource
+        Player player = actionData.getPlayer().arc$getLevel().isClientSide() ? null : actionData.getPlayer().arc$getPlayer();
+        // The preview runs before the real check so that stateful conditions are seen as the event found them.
+        ConditionEvaluator.Result preview = player != null && ActionTrace.isTracing(player, action.getIdentifier())
+                ? ConditionEvaluator.evaluate(actionData, action.getConditions()) : null;
+
         if (!sourceActionHolder.passedHolderCondition(actionData)) {
+            if (preview != null) ActionTrace.record(player, action, sourceActionHolder,
+                    ActionTrace.Outcome.HOLDER_BLOCKED, null, preview, List.of());
             return result;
         }
 
-        if (action.getConditions().stream().allMatch(condition -> condition.isMet(actionData) != condition.isInverted())) {
-            if (Arc.DEBUG) {
-                Arc.API.LOGGER.info("Applying rewards for action: {}", action.getIdentifier());
+        for (ICondition condition : action.getConditions()) {
+            if (condition.isMet(actionData) == condition.isInverted()) {
+                if (preview != null) ActionTrace.record(player, action, sourceActionHolder,
+                        ActionTrace.Outcome.CONDITIONS_FAILED, condition, preview, List.of());
+                return result;
             }
-            result = applyRewards(action, actionData);
         }
 
+        if (Arc.DEBUG) {
+            Arc.API.LOGGER.info("Applying rewards for action: {}", action.getIdentifier());
+        }
+        List<ActionTrace.RewardOutcome> outcomes = preview == null ? null : new ArrayList<>();
+        result = action.getRewards().stream()
+                .sorted((r1, r2) -> Integer.compare(r2.getPriority(), r1.getPriority()))
+                .map(reward -> applyReward(reward, actionData, outcomes))
+                .reduce(new ActionResult(), ActionResult::merge);
+        if (preview != null) ActionTrace.record(player, action, sourceActionHolder,
+                ActionTrace.Outcome.FIRED, null, preview, outcomes);
         return result;
     }
 
-    private ActionResult applyRewards(IAction action, ActionData actionData) {
-        return action.getRewards().stream()
-                .sorted((r1, r2) -> Integer.compare(r2.getPriority(), r1.getPriority()))
-                .map(reward -> applyReward(reward, actionData))
-                .reduce(new ActionResult(), ActionResult::merge);
-    }
-
-    private ActionResult applyReward(IReward reward, ActionData actionData) {
-        if (reward.passedChance(actionData)) {
-            return reward.apply(actionData);
-        }
-        return new ActionResult();
+    private ActionResult applyReward(IReward reward, ActionData actionData, List<ActionTrace.RewardOutcome> outcomes) {
+        boolean passed = reward.passedChance(actionData);
+        if (outcomes != null) outcomes.add(new ActionTrace.RewardOutcome(reward, passed));
+        return passed ? reward.apply(actionData) : new ActionResult();
     }
 }

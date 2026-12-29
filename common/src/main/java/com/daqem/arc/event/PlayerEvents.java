@@ -1,5 +1,6 @@
 package com.daqem.arc.event;
 
+import com.daqem.arc.api.action.ActionTrace;
 import com.daqem.arc.api.action.IActionType;
 import com.daqem.arc.api.action.data.ActionDataBuilder;
 import com.daqem.arc.api.action.data.IActionDataType;
@@ -325,6 +326,8 @@ public class PlayerEvents {
                 arcServerPlayer.arc$syncActionHoldersWithClient();
             }
         });
+
+        Knot.Events.Player.PLAYER_QUIT.register(ActionTrace::clear);
 
         Knot.Events.Server.RELOAD_SYNC_PLAYERS.register((playerList, players) -> {
             for (ServerPlayer player : players) {

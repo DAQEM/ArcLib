@@ -181,5 +181,60 @@ final class ArcChecks {
             manager.removeDynamic(action.getIdentifier());
             manager.unregisterHolder(owner);
         }
+        heldItemsAndTrace(player, ops);
+    }
+
+    private static void heldItemsAndTrace(ArcPlayer player, com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
+        var serverPlayer = (ServerPlayer) player;
+        var hand = ArcCodecs.condition(TestMod.getId("hand")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:item_in_hand","items":["#minecraft:logs","minecraft:stick"],"hand":"main_hand"}
+                """)).getOrThrow();
+        var legacyHand = ArcCodecs.condition(TestMod.getId("hand")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:item_in_hand","item":"minecraft:stick"}
+                """)).getOrThrow();
+        var data = new ActionDataBuilder(player, IActionType.JUMP).build();
+        var held = serverPlayer.getMainHandItem().copy();
+        try {
+            serverPlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BIRCH_LOG));
+            check(hand.isMet(data) && !legacyHand.isMet(data), "held tag");
+            check(hand.getIcons(player.arc$getLevel().registryAccess()).stream().anyMatch(s -> s.is(Items.OAK_LOG)), "held tag icons");
+            serverPlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            check(hand.isMet(data) && legacyHand.isMet(data), "held alternative");
+            serverPlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            check(!hand.isMet(data), "empty hand matched");
+
+            // Trace a dispatched action that fails, then one that fires.
+            var json = GsonHelper.parse("""
+                    {"type":"arc:on_jump","holder":{"type":"arc:player","id":"arc:player"},
+                     "conditions":[{"type":"arc:item_in_hand","item":"#minecraft:logs"}],
+                     "rewards":[{"type":"arc:exp","min":0,"max":0}]}
+                    """);
+            var action = ArcCodecs.action(TestMod.getId("traced")).parse(ops, json).getOrThrow();
+            var manager = ActionHolderManager.getInstance();
+            manager.registerDynamic(action);
+            try {
+                com.daqem.arc.api.action.ActionTrace.start(serverPlayer, action.getIdentifier());
+                new ActionDataBuilder(player, IActionType.JUMP).build().sendToAction();
+                var summary = com.daqem.arc.api.action.ActionTrace.get(serverPlayer, action.getIdentifier()).orElseThrow();
+                check(summary.events() == 1 && summary.fired() == 0 && summary.last().outcome()
+                        == com.daqem.arc.api.action.ActionTrace.Outcome.CONDITIONS_FAILED
+                        && summary.last().failedCondition() != null
+                        && !summary.last().conditions().passed(), "failed trace " + summary);
+                serverPlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_LOG));
+                new ActionDataBuilder(player, IActionType.JUMP).build().sendToAction();
+                summary = com.daqem.arc.api.action.ActionTrace.get(serverPlayer, action.getIdentifier()).orElseThrow();
+                check(summary.events() == 2 && summary.fired() == 1 && summary.last().outcome()
+                        == com.daqem.arc.api.action.ActionTrace.Outcome.FIRED
+                        && summary.last().rewards().size() == 1 && summary.last().rewards().getFirst().applied(),
+                        "fired trace " + summary);
+                check(com.daqem.arc.api.action.ActionTrace.stop(serverPlayer, action.getIdentifier())
+                        && !com.daqem.arc.api.action.ActionTrace.isTracing(serverPlayer, action.getIdentifier()), "trace stop");
+            } finally {
+                com.daqem.arc.api.action.ActionTrace.clear(serverPlayer);
+                manager.removeDynamic(action.getIdentifier());
+            }
+        } finally {
+            serverPlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+        }
     }
 }

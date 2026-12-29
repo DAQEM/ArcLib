@@ -21,6 +21,10 @@ public class TestMod {
                 return 1;
             }));
             dispatcher.register(Commands.literal("arc_probe_result").executes(context -> ChangeProbe.finish()));
+            dispatcher.register(Commands.literal("arc_trace_fired").then(Commands.argument("action",
+                    net.minecraft.commands.arguments.IdentifierArgument.id()).executes(context -> com.daqem.arc.api.action.ActionTrace
+                    .get(context.getSource().getPlayerOrException(), net.minecraft.commands.arguments.IdentifierArgument.getId(context, "action"))
+                    .map(com.daqem.arc.api.action.ActionTrace.Summary::fired).orElse(-1))));
         });
         Knot.Events.Server.COMMAND_REGISTER.register((dispatcher, registry, selection) ->
                 dispatcher.register(Commands.literal("arc_checks").executes(context -> {
