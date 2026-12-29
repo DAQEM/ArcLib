@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
-## [Unreleased]
+## [23.3.0] - 2026-12-29
 
 ### Added
 - Registry-aware codecs and field metadata for actions, conditions, rewards and number providers. The [integration guide](DEFINITIONS.md) covers inline definitions, form generation and third-party registration.
