@@ -98,6 +98,18 @@ for (var check : result.checks()) {
 
 Preview inspects all branches, including `children()` of AND and OR. Missing event data and exceptions have separate statuses. Inversion only swaps PASS and FAIL. A decisive branch can determine a group even when another branch lacks data. The helper does not run rewards. Random checks sample a separate generator and distance checks leave accumulated progress intact. Custom conditions should be read-only and use `data.isPreview()` to suppress side effects. Operators can run `/arc explain <action>` as a player to check holder membership and conditions against current state.
 
+To see why real events did or did not fire an action, run `/arc trace start <action>`, trigger the event and run `/arc explain <action>` again. Arc then also reports the number of traced events and how many fired, and for the most recent one the outcome (rewards ran, blocked by the holder, or the first condition that failed), a preview of every condition taken just before the real check, and whether each reward passed its chance. `/arc trace stop <action>` and `/arc trace clear` end tracing. Traces are kept in memory per player until they leave. Integrations can use the same data:
+
+```java
+ActionTrace.start(player, actionId);
+// ... later
+ActionTrace.get(player, actionId).map(ActionTrace.Summary::last).ifPresent(entry -> {
+    if (entry.outcome() == ActionTrace.Outcome.CONDITIONS_FAILED) explain(entry.failedCondition(), entry.conditions());
+});
+```
+
+Only server players are traced. The preview runs before the real check, so random conditions can disagree with `failedCondition()`.
+
 Call `owner.addAction(action)` for a player-specific subscription, then attach the holder through `arc$addActionHolder`. For globally registered holders, `ActionHolderManager.getInstance().registerDynamic(action)` adds or replaces an action by ID across resource reloads. `removeDynamic(id)` restores any shadowed pack action. Register holders through `registerActionHolders` and remove them with `unregisterHolder`. Use the game thread. Refresh any custom client displays through your normal sync path.
 
 ```java
@@ -112,9 +124,11 @@ A route contributes holders in order after the player's own holders. Each holder
 
 ## Player state and events
 
+- Groups and negation: `arc:and` and `arc:or` take `conditions`. Every condition, groups included, takes `inverted`, so `{"type": "arc:or", "inverted": true, "conditions": [...]}` passes when none of its children pass. There is no separate `arc:not` type.
 - `arc:has_advancement` reads completed progress by `id`. `arc:advancement` still checks the current event.
 - `arc:stat` takes `stat_type` (default `minecraft:custom`), `stat` (for example `minecraft:jump`), `comparison` (default `>=`) and `value` (default 1).
 - `arc:in_area` takes `x`, `y`, `z`, optional `dimension`, and either `radius` or all three of `end_x`, `end_y`, `end_z`. The sphere and box include their boundaries.
+- `arc:item_in_hand` accepts `item` or `items` in the same way as `arc:item_in_inventory`, with an optional `hand` (`main_hand` or `off_hand`, default either). The legacy single `item` compares the item only. With `items` or a `#tag`, `check_components` (default `none`) applies.
 - `arc:item_in_inventory` accepts `item` or `items`, with item IDs, stack templates and `#namespace:tag` entries. Matching uses `check_components` and counts each non-equipment slot once. For the single-item legacy format, set `check_count` explicitly to compare a separate `count`. Lists and tags infer that check from a supplied count.
 - `arc:remove_item` uses the same filter and an `amount` provider. `arc:remove_xp` takes `amount` and optional `levels` (default false for points). Both expose `tryRemove(data)` for all-or-nothing payment. A failed payment returns false. Ordinary reward lists continue executing, so use the return value before crediting a submission.
 
@@ -128,36 +142,14 @@ Knot's `PlayerChanges` supplies these server actions. All include `WORLD` and `B
 | `arc:on_enter_biome` | `BIOME` |
 | `arc:on_enter_structure` | `ENTERED_STRUCTURES` (new entries only) |
 
-## Development builds and verification
+## Verification
 
-This branch uses Java 25 and Minecraft 26.4. The development coordinate `com.daqem.knot:knot-{common,fabric,neoforge}:23.3.0-questlines.5f573c8` identifies Knot with the player change hooks. Released 23.3.0 lacks these classes. The loader metadata uses the base Knot version so that the development jars satisfy existing mods. Arc logs a warning and skips the five events if those hooks are absent at runtime.
-
-For a fresh local build, use Knot revision `5f573c8` or compatible sources. To give its artifacts separate Maven Local coordinates while retaining the loader version, save the following as a local Gradle init script. Run it only with the Knot checkout and only for the three core publications.
-
-```groovy
-gradle.projectsEvaluated {
-    [':common-core', ':fabric-core', ':neoforge-core'].each { path ->
-        def core = gradle.rootProject.project(path)
-        core.publishing.publications.maven.version = '23.3.0-questlines.5f573c8'
-        core.tasks.withType(org.gradle.api.publish.tasks.GenerateModuleMetadata).configureEach {
-            enabled = false
-        }
-    }
-}
-```
+This branch uses Java 25 and Minecraft 26.4, and requires Knot `23.4.0` or later for `PlayerChanges`. Arc logs a warning and skips the five player change actions if those hooks are absent at runtime.
 
 ```sh
-# In Knot
-bash gradlew --max-workers=2 -I /path/to/your/local.init.gradle \
-  :common-core:publishToMavenLocal :fabric-core:publishToMavenLocal :neoforge-core:publishToMavenLocal
-
-# In ArcLib
 bash gradlew --max-workers=2 build
-export GRADLE_OPTS=-Dorg.gradle.workers.max=2
-flock --close /tmp/questlines-26.4-mctest.lock mc-test run . --loaders fabric,neoforge
-flock --close /tmp/questlines-26.4-mctest.lock mc-test run . --suite mc-test/compat
+mc-test run . --loaders fabric,neoforge
+mc-test run . --suite mc-test/compat
 ```
 
-For another compatible build, override `-Pknot_version=...` and update both mc-test configurations. Local builds with the `-questlines.` suffix use a filtered Maven Local repository and pin transitive Knot dependencies. Downstream builds should likewise select that version for all Knot dependencies. Keep local builds separate from release publications.
-
-The main game suite exercises registered definitions, packet parity, holder routing, preview isolation and player changes. Its lookup measurement checks that 100,000 calls reuse a single bucket with 2,000 unrelated actions. It measures lookup time only. The structure test feeds entry and exit snapshots to Knot's event invoker. The production suite runs with FallingTree and RightClickHarvest.
+The main game suite exercises registered definitions, packet parity, holder routing, preview isolation, tracing and player changes. Its lookup measurement checks that 100,000 calls reuse a single bucket with 2,000 unrelated actions. It measures lookup time only. The structure test feeds entry and exit snapshots to Knot's event invoker. The production suite runs with FallingTree and RightClickHarvest.

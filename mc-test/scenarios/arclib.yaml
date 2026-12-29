@@ -100,8 +100,16 @@ cases:
       - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
       - server.player.clear_inventory: { name: alice }
       - client.alice.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "arc trace start test:feather_on_jump", as_player: alice, save_as: t }
+      - assert: { expr: "t.success == true && t.result == 1", message: "${t.output}" }
       - client.alice.input.move: { jump: true, ticks: 3 }
       - wait_until: { timeout_ticks: 40, interval_ticks: 2, actor: server, call: { server.player.query: { name: alice, save_as: p } }, expr: "contains(str(p.inventory), 'feather')" }
+      - server.run_command: { command: "arc_trace_fired test:feather_on_jump", as_player: alice, save_as: fired }
+      - assert: { expr: "fired.result >= 1", message: "Trace did not record the jump: ${fired.output}" }
+      - server.run_command: { command: "arc explain test:feather_on_jump", as_player: alice, save_as: explanation }
+      - assert: { expr: "explanation.success == true && explanation.result == 1", message: "${explanation.output}" }
+      - server.run_command: { command: "arc trace stop test:feather_on_jump", as_player: alice, save_as: stopped }
+      - assert: { expr: "stopped.result == 1", message: "${stopped.output}" }
   - name: land_reward_uses_fall_distance
     steps:
       - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
