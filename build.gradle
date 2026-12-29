@@ -10,6 +10,12 @@ plugins {
 // Resolve only explicitly selected Questlines development builds from Maven Local.
 subprojects {
     if (knot_version.contains('-questlines.')) {
+        // Transitive dependencies can pull in the older release on runtimeClasspath.
+        configurations.configureEach {
+            resolutionStrategy.eachDependency { details ->
+                if (details.requested.group == 'com.daqem.knot') details.useVersion(knot_version)
+            }
+        }
         repositories.exclusiveContent {
             forRepository { project.repositories.mavenLocal() }
             filter { includeGroup('com.daqem.knot') }

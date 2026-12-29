@@ -54,7 +54,13 @@ public class Arc {
         ItemEvents.registerEvents();
         MovementEvents.registerEvents();
         PlayerEvents.registerEvents();
-        PlayerChangeEvents.registerEvents();
+        // The 26.4 development build and released Knot 23.3.0 share the same loader version.
+        try {
+            Class.forName("com.daqem.knot.events.common.entity.player.PlayerChanges", false, Arc.class.getClassLoader());
+            PlayerChangeEvents.registerEvents();
+        } catch (ClassNotFoundException unavailable) {
+            API.LOGGER.warn("Knot lacks PlayerChanges. Inventory, stat, XP and location actions are unavailable.");
+        }
     }
 
     @SuppressWarnings("unused")
