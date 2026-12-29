@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
-## [Unreleased]
+## [23.4.0] - 2026-12-29
 
 ### Added
 - `/arc trace start|stop <action>` and `/arc trace clear`. While an action is traced, `/arc explain <action>` also reports how many real events reached it, how many fired, and for the last one whether the holder blocked it, which condition failed, a preview of every condition, and which rewards passed their chance. The `ActionTrace` API exposes the same data to integrations.
