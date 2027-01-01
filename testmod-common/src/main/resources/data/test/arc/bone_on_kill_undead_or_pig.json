@@ -1,0 +1,21 @@
+{
+  "holder": {
+    "type": "arc:player",
+    "id": "arc:player"
+  },
+  "type": "arc:on_kill_entity",
+  "conditions": [
+    {
+      "type": "arc:entity_types",
+      "entity_types": ["#minecraft:undead", "minecraft:pig"]
+    }
+  ],
+  "rewards": [
+    {
+      "type": "arc:item",
+      "item": {
+        "id": "minecraft:bone"
+      }
+    }
+  ]
+}

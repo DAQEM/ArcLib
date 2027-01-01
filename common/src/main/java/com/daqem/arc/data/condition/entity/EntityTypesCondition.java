@@ -11,8 +11,9 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
@@ -22,22 +23,30 @@ import java.util.List;
 public class EntityTypesCondition extends AbstractCondition {
 
     private final List<EntityType<?>> entityTypes;
+    private final List<TagKey<EntityType<?>>> entityTypeTags;
 
     public EntityTypesCondition(boolean inverted, List<EntityType<?>> entityTypes) {
+        this(inverted, entityTypes, List.of());
+    }
+
+    public EntityTypesCondition(boolean inverted, List<EntityType<?>> entityTypes, List<TagKey<EntityType<?>>> entityTypeTags) {
         super(inverted);
-        this.entityTypes = entityTypes;
+        this.entityTypes = List.copyOf(entityTypes);
+        this.entityTypeTags = List.copyOf(entityTypeTags);
     }
 
     @Override
     public Component getDescription() {
-        return getDescription(entityTypes.stream().map(EntityType::getDescription)
-                .reduce((a, b) -> ((MutableComponent) a).append(", ").append(b)).orElse(Component.literal("None")));
+        List<Component> names = new ArrayList<>();
+        entityTypes.forEach(type -> names.add(type.getDescription()));
+        entityTypeTags.forEach(tag -> names.add(Component.literal("#" + tag.location())));
+        return getDescription(names.isEmpty() ? Component.literal("None") : ComponentUtils.formatList(names, Component.literal(", ")));
     }
 
     @Override
     public boolean isMet(ActionData actionData) {
         Entity entity = actionData.getData(IActionDataType.ENTITY);
-        return entity != null && entityTypes.contains(entity.getType());
+        return entity != null && (entityTypes.contains(entity.getType()) || entityTypeTags.stream().anyMatch(entity.getType().builtInRegistryHolder()::is));
     }
 
     @Override
@@ -49,18 +58,23 @@ public class EntityTypesCondition extends AbstractCondition {
         return entityTypes;
     }
 
+    public List<TagKey<EntityType<?>>> getEntityTypeTags() {
+        return entityTypeTags;
+    }
+
     public static class Serializer implements IConditionSerializer<EntityTypesCondition> {
 
         @Override
         public void define(ArcFields<EntityTypesCondition> fields) {
-            fields.field("entity_types", Type.IDENTIFIER, v -> v.entityTypes).list().picker("entity_type", false);
+            fields.field("entity_types", Type.IDENTIFIER, v -> ArcFields.tagged(v.entityTypes, v.entityTypeTags)).list().picker("entity_type", true);
         }
 
         @Override
         public EntityTypesCondition fromJson(Identifier location, JsonObject jsonObject, boolean inverted) {
             return new EntityTypesCondition(
                     inverted,
-                    getEntityTypes(jsonObject, "entity_types"));
+                    getEntityTypes(jsonObject, "entity_types"),
+                    getEntityTypeTags(jsonObject, "entity_types"));
         }
 
         @Override
@@ -73,9 +87,16 @@ public class EntityTypesCondition extends AbstractCondition {
                 entityTypes.add(BuiltInRegistries.ENTITY_TYPE.byId(friendlyByteBuf.readVarInt()));
             }
 
+            List<TagKey<EntityType<?>>> entityTypeTags = new ArrayList<>();
+            int tagCount = friendlyByteBuf.readVarInt();
+            for (int i = 0; i < tagCount; i++) {
+                entityTypeTags.add(TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), friendlyByteBuf.readIdentifier()));
+            }
+
             return new EntityTypesCondition(
                     inverted,
-                    entityTypes);
+                    entityTypes,
+                    entityTypeTags);
         }
 
         @Override
@@ -85,6 +106,8 @@ public class EntityTypesCondition extends AbstractCondition {
             for (EntityType<?> entityType : type.entityTypes) {
                 friendlyByteBuf.writeVarInt(BuiltInRegistries.ENTITY_TYPE.getId(entityType));
             }
+            friendlyByteBuf.writeVarInt(type.entityTypeTags.size());
+            type.entityTypeTags.forEach(tag -> friendlyByteBuf.writeIdentifier(tag.location()));
         }
     }
 }

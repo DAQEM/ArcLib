@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Releases that were also built for an older Minecraft version are listed together. Versions before 1.3.3 have no git tag, except 0.1 (`v1.19.2-0.1`); they are reconstructed from `gradle.properties` and the changelog kept at the time.
 
+## [Unreleased]
+
+### Fixed
+- `arc:entity_types` matches `#tag` entries such as `#minecraft:undead`. It used to drop them without a warning, so a condition listing only a tag never passed. The condition's packet now carries the tags too, so both endpoints need this version.
+
 ## [23.4.0] - 2026-12-29
 
 ### Added

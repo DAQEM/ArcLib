@@ -830,6 +830,28 @@ public interface ArcSerializer {
         return getEntityTypes(jsonObject, key, new ArrayList<>());
     }
 
+    /** Reads the {@code #tag} entries of an entity type list; {@link #getEntityTypes} reads the plain ids. */
+    default List<TagKey<EntityType<?>>> getEntityTypeTags(JsonObject jsonObject, String key) {
+        if (!jsonObject.has(key) || jsonObject.get(key).isJsonNull()) {
+            return new ArrayList<>();
+        }
+        JsonElement element = jsonObject.get(key);
+        if (!element.isJsonArray()) {
+            throw new JsonParseException("Expected '" + key + "' to be a list of entity types, but it was not an array");
+        }
+        List<TagKey<EntityType<?>>> tags = new ArrayList<>();
+        for (JsonElement entry : element.getAsJsonArray()) {
+            String name = entry.getAsString();
+            if (name.startsWith("#")) {
+                Identifier id = Identifier.CODEC.decode(RegistryOpsContext.getOps(JsonOps.INSTANCE), new JsonPrimitive(name.substring(1))).result()
+                        .orElseThrow(() -> new JsonParseException("Expected '" + key + "' to be a list of entity types, but one of the entity type tags was invalid: " + name))
+                        .getFirst();
+                tags.add(TagKey.create(BuiltInRegistries.ENTITY_TYPE.key(), id));
+            }
+        }
+        return tags;
+    }
+
     //endregion
 
     //region Entity Data Property
