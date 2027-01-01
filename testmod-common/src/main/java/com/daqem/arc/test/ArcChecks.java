@@ -7,6 +7,7 @@ import com.daqem.arc.api.player.ArcPlayer;
 import com.daqem.arc.api.condition.ConditionEvaluator;
 import com.daqem.arc.api.condition.IConditionType;
 import com.daqem.arc.api.player.ArcServerPlayer;
+import com.daqem.arc.data.condition.entity.EntityTypesCondition;
 import com.daqem.arc.data.condition.movement.DistanceCondition;
 import com.daqem.arc.data.math.ConstantNumberProvider;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,10 @@ import com.google.gson.JsonObject;
 import com.daqem.arc.data.reward.item.RemoveItemReward;
 import com.daqem.arc.data.reward.experience.RemoveXpReward;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -182,6 +187,31 @@ final class ArcChecks {
             manager.unregisterHolder(owner);
         }
         heldItemsAndTrace(player, ops);
+        entityTypeTags(player, ops);
+    }
+
+    private static void entityTypeTags(ArcPlayer player, com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
+        var condition = (EntityTypesCondition) ArcCodecs.condition(TestMod.getId("undead")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:entity_types","entity_types":["#minecraft:undead","minecraft:pig"]}
+                """)).getOrThrow();
+        check(condition.getEntityTypes().equals(List.of(EntityTypes.PIG)) && condition.getEntityTypeTags().size() == 1,
+                "entity type tag dropped " + condition.getEntityTypes() + " " + condition.getEntityTypeTags());
+        var level = player.arc$getLevel();
+        java.util.function.Predicate<EntityType<?>> met = type -> {
+            Entity entity = type.create(level, EntitySpawnReason.COMMAND);
+            check(entity != null, "could not create " + type);
+            return condition.isMet(new ActionDataBuilder(player, IActionType.KILL_ENTITY)
+                    .withData(IActionDataType.ENTITY, entity).build());
+        };
+        check(met.test(EntityTypes.ZOMBIE) && met.test(EntityTypes.SKELETON) && met.test(EntityTypes.PHANTOM), "entity type tag not matched");
+        check(met.test(EntityTypes.PIG), "entity type id not matched");
+        check(!met.test(EntityTypes.COW) && !met.test(EntityTypes.CREEPER), "entity type tag matched too much");
+        var inverted = (EntityTypesCondition) ArcCodecs.condition(TestMod.getId("undead")).parse(ops, GsonHelper.parse("""
+                {"type":"arc:entity_types","entity_types":["#minecraft:undead"],"inverted":true}
+                """)).getOrThrow();
+        var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        check(!ConditionEvaluator.check(new ActionDataBuilder(player, IActionType.KILL_ENTITY)
+                .withData(IActionDataType.ENTITY, zombie).build(), inverted).passed(), "inverted entity type tag");
     }
 
     private static void heldItemsAndTrace(ArcPlayer player, com.mojang.serialization.DynamicOps<com.google.gson.JsonElement> ops) {
